@@ -1,4 +1,4 @@
-import re
+﻿import re
 from datetime import datetime
 from typing import Optional
 
@@ -15,14 +15,14 @@ def is_6digit(s) -> bool:
 
 
 def is_valid_password(s) -> bool:
-    """账号密码统一规则：纯数字，长度 6~12 位。"""
+    """璐﹀彿瀵嗙爜缁熶竴瑙勫垯锛氱函鏁板瓧锛岄暱搴?6~12 浣嶃€?""
     if s is None:
         return False
     return bool(_6TO12DIGIT.fullmatch(str(s)))
 
 
 def is_phone(s) -> bool:
-    """检查是否为中国大陆手机号（11位，1开头，第二位3-9）"""
+    """妫€鏌ユ槸鍚︿负涓浗澶ч檰鎵嬫満鍙凤紙11浣嶏紝1寮€澶达紝绗簩浣?-9锛?""
     if s is None:
         return False
     return bool(_PHONE.fullmatch(str(s)))
@@ -53,22 +53,32 @@ def is_yyyymmdd(s) -> bool:
 
 
 def type_in(tx_type: str) -> bool:
-    return tx_type in ("收入", "支出")
+    return tx_type in ("鏀跺叆", "鏀嚭")
 
 
 def status_in(st: str) -> bool:
-    return st in ("未完成", "已完成", "已确认")
-
-
-def renew_mode_in(m: str) -> bool:
-    return m in ("30d", "1y")
-
-
-def safe_str(s, max_len: int = 200) -> str:
-    v = "" if s is None else str(s)
-    return v if max_len <= 0 else v[:max_len]
-
-
+    mapping = {
+        "链末完成任务": "pending",
+        "已完成": "completed",
+        "已确认": "confirmed",
+        "pending": "pending",
+        "completed": "completed",
+        "confirmed": "confirmed"
+    }
+    normalized = st.strip()
+    if normalized in mapping:
+        normalized = mapping[normalized]
+    return normalized in ("pending", "completed", "confirmed")
+        "已完成": "completed",
+        "已确认": "confirmed",
+        "pending": "pending",
+        "completed": "completed",
+        "confirmed": "confirmed"
+    }
+    normalized = st.strip()
+    if normalized in mapping:
+        normalized = mapping[normalized]
+    return normalized in ("pending", "completed", "confirmed")
 def safe_int(v, default: int = 0, minimum: Optional[int] = None, maximum: Optional[int] = None) -> int:
     try:
         n = int(v)

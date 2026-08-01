@@ -111,8 +111,8 @@ def get_adapter() -> DatabaseAdapter:
             _adapter_singleton = D1Adapter()
         elif config.DB_ADAPTER == "supabase":
             try:
-                from .supabase_adapter import SupabaseAdapter
-                _adapter_singleton = SupabaseAdapter()
+                from .supabase_adapter import get_supabase_adapter
+                _adapter_singleton = get_supabase_adapter()
             except ImportError as e:
                 # Supabase 的底层数据库就是 PostgreSQL，直接 fallback 到 PostgresAdapter
                 # （避免误设 DB_ADAPTER=supabase 时因缺 supabase_adapter.py 直接崩溃）

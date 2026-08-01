@@ -1,4 +1,4 @@
-import os
+﻿import os
 import secrets
 import logging
 import tempfile
@@ -17,7 +17,7 @@ try:
 except ImportError:
     _DOTENV_OK = False
     def load_dotenv(*a, **k): pass
-    def set_key(*a, **k): raise OSError("python-dotenv 未安装")
+    def set_key(*a, **k): raise OSError("python-dotenv 鏈畨瑁?)
 
 if not IS_CF_WORKERS and _DOTENV_OK:
     try:
@@ -64,7 +64,7 @@ if not _cfg_logger.handlers:
     _cfg_logger.setLevel(logging.INFO)
 
 def _ensure_jwt_secret() -> str:
-    """从 .env 读取 JWT_SECRET；缺失/空/占位时用 secrets 密码学安全伪随机数生成器（CSPRNG）生成 64 字符高熵密钥并持久化。"""
+    """浠?.env 璇诲彇 JWT_SECRET锛涚己澶?绌?鍗犱綅鏃剁敤 secrets 瀵嗙爜瀛﹀畨鍏ㄤ吉闅忔満鏁扮敓鎴愬櫒锛圕SPRNG锛夌敓鎴?64 瀛楃楂樼喌瀵嗛挜骞舵寔涔呭寲銆?""
     raw = (os.getenv("JWT_SECRET") or "").strip()
     weak_placeholders = {
         "",
@@ -98,12 +98,12 @@ def _ensure_jwt_secret() -> str:
     else:
         _cfg_logger.warning(
             "="*68 + "\n" +
-            "[严重警告] Cloudflare 环境未设置持久化 JWT_SECRET！当前生成的随机密钥仅本次冷启动有效，"
-            "下次部署/冷启动后所有已登录用户的 Token 将全部失效。请立刻在 Cloudflare Pages 项目后台的 "
-            "Environment Variables 中添加一个 >=32 位的高熵 JWT_SECRET 环境变量，然后重新部署。\n" +
+            "[涓ラ噸璀﹀憡] Cloudflare 鐜鏈缃寔涔呭寲 JWT_SECRET锛佸綋鍓嶇敓鎴愮殑闅忔満瀵嗛挜浠呮湰娆″喎鍚姩鏈夋晥锛?
+            "涓嬫閮ㄧ讲/鍐峰惎鍔ㄥ悗鎵€鏈夊凡鐧诲綍鐢ㄦ埛鐨?Token 灏嗗叏閮ㄥけ鏁堛€傝绔嬪埢鍦?Cloudflare Pages 椤圭洰鍚庡彴鐨?"
+            "Environment Variables 涓坊鍔犱竴涓?>=32 浣嶇殑楂樼喌 JWT_SECRET 鐜鍙橀噺锛岀劧鍚庨噸鏂伴儴缃层€俓n" +
             "="*68
         )
-        saved_hint = "（临时密钥，冷启动后会变化！请设置环境变量）"
+        saved_hint = "锛堜复鏃跺瘑閽ワ紝鍐峰惎鍔ㄥ悗浼氬彉鍖栵紒璇疯缃幆澧冨彉閲忥級"
     _cfg_logger.info(
         "JWT_SECRET auto-generated (CSPRNG, len=%d, entropy~384bits)%s",
         len(new_secret),
@@ -121,55 +121,64 @@ CORS_ORIGINS = [x.strip() for x in os.getenv("CORS_ORIGINS", "*").split(",") if 
 
 DATABASE_URL = (os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL") or os.getenv("POSTGRESQL_URL") or "").strip()
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://")]
+
+    # SUPABASE auto mode
+    supabase_url = os.getenv("SUPABASE_URL", "")
+    if supabase_url:
+        # Supabase requires a PostgreSQL connection string in DATABASE_URL
+        if not DATABASE_URL.strip():
+            print("[Config] SUPABASE_URL detected, please set DATABASE_URL with your PostgreSQL connection string.")
+        # Auto-set DB_ADAPTER to postgres if not already set
+        if not os.getenv("DB_ADAPTER"):
+            os.environ["DB_ADAPTER"] = "postgres"
+
 _DB_FROM_ENV = "postgres" if DATABASE_URL.startswith("postgresql://") else os.getenv("DB_ADAPTER", "sqlite").lower()
 DB_ADAPTER = _DB_FROM_ENV.lower()
 SUPABASE_URL = os.getenv("SUPABASE_URL", "")
 SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY", "")
-
-SYSTEM_CATEGORIES = {
-    "收入": ["房租", "网费", "取暖费", "房租押金", "门禁卡押金", "违约金", "其他"],
-    "支出": ["网费", "招租费", "配件", "工人费", "保洁费", "水电", "维修", "其他"],
+    "鏀跺叆": ["鎴跨", "缃戣垂", "鍙栨殩璐?, "鎴跨鎶奸噾", "闂ㄧ鍗℃娂閲?, "杩濈害閲?, "鍏朵粬"],
+    "鏀嚭": ["缃戣垂", "鎷涚璐?, "閰嶄欢", "宸ヤ汉璐?, "淇濇磥璐?, "姘寸數", "缁翠慨", "鍏朵粬"],
 }
 DEMO_ACCOUNT = {"account_no": "123456", "password": "123456"}
 
-SMART_TAG_OVERDUE = "已逾期"
-SMART_TAG_DUE_SOON = "即将到期（2d内）"
-SMART_TAG_LEASE_END = "租期即将结束（7d内）"
-SMART_TAG_NORMAL = "正常"
+SMART_TAG_OVERDUE = "宸查€炬湡"
+SMART_TAG_DUE_SOON = "鍗冲皢鍒版湡锛?d鍐咃級"
+SMART_TAG_LEASE_END = "绉熸湡鍗冲皢缁撴潫锛?d鍐咃級"
+SMART_TAG_NORMAL = "姝ｅ父"
 SMART_TAGS = [SMART_TAG_OVERDUE, SMART_TAG_DUE_SOON, SMART_TAG_LEASE_END, SMART_TAG_NORMAL]
 SMART_TAG_PRIORITY = {SMART_TAG_OVERDUE: 0, SMART_TAG_DUE_SOON: 1, SMART_TAG_LEASE_END: 2, SMART_TAG_NORMAL: 9}
 
-# ==================== 登录安全配置 ====================
-LOGIN_MAX_FAILS_BEFORE_LOCK: int = 3          # 失败次数阈值（超过锁定）
-LOGIN_LOCK_MINUTES: int = 15                  # 锁定时长（分钟；仅当 LOGIN_PERMANENT_LOCK=False 时生效，到时自动解锁）
-LOGIN_PERMANENT_LOCK: bool = True             # True=达到阈值后"永久锁定"，仅管理员在后台可解锁；False=按 LOGIN_LOCK_MINUTES 限时锁定
-LOGIN_FAIL_COUNTERS_RESET_ON_SUCCESS: bool = True  # 成功后清零失败计数
-RATE_LIMIT_CAPTCHA_PER_MIN: int = 60          # 同 IP 每分钟 /captcha 次数上限
-RATE_LIMIT_LOGIN_PER_MIN: int = 20            # 同 IP 每分钟 /login 次数上限
+# ==================== 鐧诲綍瀹夊叏閰嶇疆 ====================
+LOGIN_MAX_FAILS_BEFORE_LOCK: int = 3          # 澶辫触娆℃暟闃堝€硷紙瓒呰繃閿佸畾锛?
+LOGIN_LOCK_MINUTES: int = 15                  # 閿佸畾鏃堕暱锛堝垎閽燂紱浠呭綋 LOGIN_PERMANENT_LOCK=False 鏃剁敓鏁堬紝鍒版椂鑷姩瑙ｉ攣锛?
+LOGIN_PERMANENT_LOCK: bool = True             # True=杈惧埌闃堝€煎悗"姘镐箙閿佸畾"锛屼粎绠＄悊鍛樺湪鍚庡彴鍙В閿侊紱False=鎸?LOGIN_LOCK_MINUTES 闄愭椂閿佸畾
+LOGIN_FAIL_COUNTERS_RESET_ON_SUCCESS: bool = True  # 鎴愬姛鍚庢竻闆跺け璐ヨ鏁?
+RATE_LIMIT_CAPTCHA_PER_MIN: int = 60          # 鍚?IP 姣忓垎閽?/captcha 娆℃暟涓婇檺
+RATE_LIMIT_LOGIN_PER_MIN: int = 20            # 鍚?IP 姣忓垎閽?/login 娆℃暟涓婇檺
 
-# ==================== 开源部署安全开关 ====================
-# 是否禁用 Demo 账号（123456/123456）的自动创建：生产部署建议设为 1
+# ==================== 寮€婧愰儴缃插畨鍏ㄥ紑鍏?====================
+# 鏄惁绂佺敤 Demo 璐﹀彿锛?23456/123456锛夌殑鑷姩鍒涘缓锛氱敓浜ч儴缃插缓璁涓?1
 DISABLE_DEMO_USER: bool = str(os.getenv("DISABLE_DEMO_USER", "0") or "0").lower() in {"1", "true", "yes", "y", "on"}
-# 是否禁用默认管理员（100000）的自动创建；设为 1 后需通过 DB 脚本或命令行手动创建首个管理员
+# 鏄惁绂佺敤榛樿绠＄悊鍛橈紙100000锛夌殑鑷姩鍒涘缓锛涜涓?1 鍚庨渶閫氳繃 DB 鑴氭湰鎴栧懡浠よ鎵嬪姩鍒涘缓棣栦釜绠＄悊鍛?
 DISABLE_DEFAULT_ADMIN: bool = str(os.getenv("DISABLE_DEFAULT_ADMIN", "0") or "0").lower() in {"1", "true", "yes", "y", "on"}
-# 当检测到当前管理员仍在使用默认密码（123456）时，是否在登录响应里要求强制改密码
+# 褰撴娴嬪埌褰撳墠绠＄悊鍛樹粛鍦ㄤ娇鐢ㄩ粯璁ゅ瘑鐮侊紙123456锛夋椂锛屾槸鍚﹀湪鐧诲綍鍝嶅簲閲岃姹傚己鍒舵敼瀵嗙爜
 ENFORCE_CHANGE_DEFAULT_ADMIN_PWD: bool = str(os.getenv("ENFORCE_CHANGE_DEFAULT_ADMIN_PWD", "1") or "1").lower() not in {"0", "false", "no", "n", "off"}
-# 当检测到 Demo 账号（123456）仍存在/仍使用默认密码时，登录成功后提示改密
+# 褰撴娴嬪埌 Demo 璐﹀彿锛?23456锛変粛瀛樺湪/浠嶄娇鐢ㄩ粯璁ゅ瘑鐮佹椂锛岀櫥褰曟垚鍔熷悗鎻愮ず鏀瑰瘑
 WARN_DEMO_DEFAULT_CREDENTIALS: bool = True
 
-# ==================== 管理员账号 ====================
-# 默认管理员账号（首次部署自动创建，无管理员时触发；首次登录请立刻修改密码！）
+# ==================== 绠＄悊鍛樿处鍙?====================
+# 榛樿绠＄悊鍛樿处鍙凤紙棣栨閮ㄧ讲鑷姩鍒涘缓锛屾棤绠＄悊鍛樻椂瑙﹀彂锛涢娆＄櫥褰曡绔嬪埢淇敼瀵嗙爜锛侊級
 ADMIN_DEFAULT_ACCOUNT: str = os.getenv("ADMIN_ACCOUNT", "100000").strip()[:6] or "100000"
 ADMIN_DEFAULT_PASSWORD: str = os.getenv("ADMIN_PASSWORD", "123456").strip()[:12] or "123456"
-# 角色枚举：0=普通用户（记账/收租），1=超级管理员（用户管理/解锁/审计）
+# 瑙掕壊鏋氫妇锛?=鏅€氱敤鎴凤紙璁拌处/鏀剁锛夛紝1=瓒呯骇绠＄悊鍛橈紙鐢ㄦ埛绠＄悊/瑙ｉ攣/瀹¤锛?
 ROLE_USER: int = 0
 ROLE_ADMIN: int = 1
-USER_ROLE_NAMES = {ROLE_USER: "普通用户", ROLE_ADMIN: "超级管理员"}
+USER_ROLE_NAMES = {ROLE_USER: "鏅€氱敤鎴?, ROLE_ADMIN: "瓒呯骇绠＄悊鍛?}
 
-# ==================== 启动时安全自检 ====================
+# ==================== 鍚姩鏃跺畨鍏ㄨ嚜妫€ ====================
 try:
-    _WARN = "\033[1;31m[安全警告]\033[0m"
+    _WARN = "\033[1;31m[瀹夊叏璀﹀憡]\033[0m"
     _YEL = "\033[1;33m"
     _RST = "\033[0m"
     _is_prod_like = (
@@ -179,25 +188,25 @@ try:
     )
     if not _is_prod_like:
         _cfg_logger.warning(
-            "%s 当前为开发/演示模式，CORS 允许任意来源。生产部署请通过 .env 设置：%sDISABLE_DEMO_USER=1、CORS_ORIGINS=https://你的域名%s",
+            "%s 褰撳墠涓哄紑鍙?婕旂ず妯″紡锛孋ORS 鍏佽浠绘剰鏉ユ簮銆傜敓浜ч儴缃茶閫氳繃 .env 璁剧疆锛?sDISABLE_DEMO_USER=1銆丆ORS_ORIGINS=https://浣犵殑鍩熷悕%s",
             _WARN, _YEL, _RST,
         )
     if ADMIN_DEFAULT_PASSWORD == "123456" and not DISABLE_DEFAULT_ADMIN:
         _cfg_logger.warning(
-            "%s 默认管理员密码仍为 123456！生产部署前请在 .env 设置 %sADMIN_PASSWORD=<强密码>%s，或设置 DISABLE_DEFAULT_ADMIN=1 后手动创建首个管理员。",
+            "%s 榛樿绠＄悊鍛樺瘑鐮佷粛涓?123456锛佺敓浜ч儴缃插墠璇峰湪 .env 璁剧疆 %sADMIN_PASSWORD=<寮哄瘑鐮?%s锛屾垨璁剧疆 DISABLE_DEFAULT_ADMIN=1 鍚庢墜鍔ㄥ垱寤洪涓鐞嗗憳銆?,
             _WARN, _YEL, _RST,
         )
     if DEMO_ACCOUNT.get("password") == "123456" and not DISABLE_DEMO_USER:
         _cfg_logger.warning(
-            "%s Demo 账号（%s/%s）仍处于启用状态！生产部署请在 .env 设置 %sDISABLE_DEMO_USER=1%s 关闭自动创建。",
+            "%s Demo 璐﹀彿锛?s/%s锛変粛澶勪簬鍚敤鐘舵€侊紒鐢熶骇閮ㄧ讲璇峰湪 .env 璁剧疆 %sDISABLE_DEMO_USER=1%s 鍏抽棴鑷姩鍒涘缓銆?,
             _WARN, DEMO_ACCOUNT.get("account_no"), DEMO_ACCOUNT.get("password"), _YEL, _RST,
         )
     if JWT_SECRET in {"", "dev_secret_change_me_in_production", "change_me", "please_change_me"}:
-        _cfg_logger.warning("%s JWT_SECRET 使用弱占位符！生产部署前请替换为高熵随机字符串。", _WARN)
+        _cfg_logger.warning("%s JWT_SECRET 浣跨敤寮卞崰浣嶇锛佺敓浜ч儴缃插墠璇锋浛鎹负楂樼喌闅忔満瀛楃涓层€?, _WARN)
 except Exception as _e:
-    _cfg_logger.info("安全自检输出跳过: %s", _e)
+    _cfg_logger.info("瀹夊叏鑷杈撳嚭璺宠繃: %s", _e)
 
-REMINDER_STATUSES = ["未完成", "已完成", "已确认"]
+REMINDER_STATUSES = ["鏈畬鎴?, "宸插畬鎴?, "宸茬‘璁?]
 RENEW_MODES = ["30d", "1y"]
 
 EXPORT_MAX_PAGE_SIZE = 200
@@ -205,3 +214,8 @@ DEFAULT_PAGE_SIZE = 50
 IMPORT_MAX_ROWS = 5000
 APP_VERSION = "rent-admin-v1.0"
 DB_VERSION = "1.0"
+
+    supabase_url = os.getenv('SUPABASE_URL', '')
+
+
+
