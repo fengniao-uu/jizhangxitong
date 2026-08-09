@@ -54,8 +54,8 @@ DB_PATH = DATA_DIR / 'app.db'
 
 # JWT 配置
 JWT_SECRET = os.getenv('JWT_SECRET', secrets.token_hex(32))
-JWT_ALGORITHM = 'HS256'
-JWT_EXPIRATION = 3600 * 24 * 7  # 7 days
+JWT_ALG = 'HS256'
+JWT_EXPIRE_DAYS = 7
 
 # CORS 配置
 CORS_ORIGINS = os.getenv('CORS_ORIGINS', '*').split(',')
@@ -65,6 +65,7 @@ if CORS_ORIGINS == ['*']:
 # 管理员配置
 ADMIN_USERNAME = os.getenv('ADMIN_USERNAME', 'admin')
 ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', 'admin123')
+ADMIN_DEFAULT_ACCOUNT = 'admin'
 
 # 应用配置
 APP_VERSION = os.getenv('APP_VERSION', '1.0.0')
@@ -76,6 +77,7 @@ LOG_FORMAT = '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 
 # 数据库配置
 DATABASE_URL = os.getenv('DATABASE_URL', f'sqlite:///{DB_PATH}')
+DB_VERSION = '1.0.0'
 
 # 系统分类配置
 SYSTEM_CATEGORIES = {
@@ -87,9 +89,15 @@ SYSTEM_CATEGORIES = {
 RATE_LIMIT_LOGIN_PER_MIN = int(os.getenv('RATE_LIMIT_LOGIN_PER_MIN', '5'))
 RATE_LIMIT_REGISTER_PER_MIN = int(os.getenv('RATE_LIMIT_REGISTER_PER_MIN', '3'))
 RATE_LIMIT_FORGET_PER_MIN = int(os.getenv('RATE_LIMIT_FORGET_PER_MIN', '3'))
+RATE_LIMIT_CAPTCHA_PER_MIN = int(os.getenv('RATE_LIMIT_CAPTCHA_PER_MIN', '10'))
 
 # 密码配置
 PBKDF2_ITERATIONS = int(os.getenv('PBKDF2_ITERATIONS', '600000'))
+
+# 登录失败配置
+LOGIN_MAX_FAILS_BEFORE_LOCK = int(os.getenv('LOGIN_MAX_FAILS_BEFORE_LOCK', '5'))
+LOGIN_LOCK_MINUTES = int(os.getenv('LOGIN_LOCK_MINUTES', '30'))
+LOGIN_FAIL_COUNTERS_RESET_ON_SUCCESS = os.getenv('LOGIN_FAIL_COUNTERS_RESET_ON_SUCCESS', 'true').lower() == 'true'
 
 # 演示账号配置
 DEMO_ACCOUNT = {
@@ -105,6 +113,20 @@ ADMIN_ACCOUNTS = {
 
 # 禁用演示账号
 DISABLE_DEMO_USER = os.getenv('DISABLE_DEMO_USER', '0') == '1'
+
+# 分页配置
+DEFAULT_PAGE_SIZE = int(os.getenv('DEFAULT_PAGE_SIZE', '20'))
+EXPORT_MAX_PAGE_SIZE = int(os.getenv('EXPORT_MAX_PAGE_SIZE', '1000'))
+
+# 智能标签配置
+SMART_TAG_DUE_SOON = 'due_soon'
+SMART_TAG_LEASE_END = 'lease_end'
+SMART_TAG_OVERDUE = 'overdue'
+SMART_TAG_NORMAL = 'normal'
+
+# 角色配置
+ROLE_ADMIN = 1
+ROLE_USER = 0
 
 print(f'Config loaded. DB_ADAPTER: {DB_ADAPTER}')
 print(f'Config loaded. DATA_DIR: {DATA_DIR}')
