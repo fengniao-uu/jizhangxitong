@@ -130,4 +130,19 @@ ROLE_USER = 0
 
 print(f'Config loaded. DB_ADAPTER: {DB_ADAPTER}')
 print(f'Config loaded. DATA_DIR: {DATA_DIR}')
-print(f'Config loaded. DB_PATH: {DB_PATH}')
+print(f'Config loaded. DB_PATH: {DB_PATH}')# 智能标签字典
+SMART_TAGS = {
+    'due_soon': SMART_TAG_DUE_SOON,
+    'lease_end': SMART_TAG_LEASE_END,
+    'overdue': SMART_TAG_OVERDUE,
+    'normal': SMART_TAG_NORMAL,
+}
+
+# 提醒状态配置
+REMINDER_STATUSES = ['未完整', '已完成', '已确认']
+
+# 续租模式配置
+RENEW_MODES = ['extend', 'new']
+
+# 角色名称映射
+USER_ROLE_NAMES = {ROLE_ADMIN: '管理员', ROLE_USER: '普通用户'}
