@@ -491,7 +491,7 @@
         const p = pwd ? pwd.value.trim() : "";
         const captchaCode = captchaInput ? captchaInput.value.trim() : "";
         if (!u || !p) return _toastMsg(msg, "请输入账号和密码");
-        if (!(/^\d{6}$/.test(u) || /^1[3-9]\d{9}$/.test(u))) return _toastMsg(msg, "账号必须是 6 位数字或 11 位手机号");
+        if (!(/^\w{3,20}$/.test(u))) return _toastMsg(msg, "账号必须是 3-20 位字母、数字或下划线");
         if (!/^\d{6,12}$/.test(p)) return _toastMsg(msg, "密码必须是 6~12 位数字");
         if (!window.API || !window.Router) return _toastMsg(msg, "系统初始化失败，请稍后重试");
         try {
@@ -561,7 +561,7 @@
         const p1 = document.getElementById("reg-password").value.trim();
         const p2 = document.getElementById("reg-password2").value.trim();
         const nick = document.getElementById("reg-nickname").value.trim();
-        if (!(/^\d{6}$/.test(no) || /^1[3-9]\d{9}$/.test(no))) return _toastMsg(regMsg, "账号必须是 6 位数字或 11 位手机号");
+        if (!(/^\w{3,20}$/.test(no))) return _toastMsg(regMsg, "账号必须是 3-20 位字母、数字或下划线");
         if (!/^\d{6,12}$/.test(p1)) return _toastMsg(regMsg, "密码必须是 6~12 位数字");
         if (p1 !== p2) return _toastMsg(regMsg, "两次输入的密码不一致");
         if (!window.API) return _toastMsg(regMsg, "系统初始化失败");
