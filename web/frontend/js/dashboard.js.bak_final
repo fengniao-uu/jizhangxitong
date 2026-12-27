@@ -1,0 +1,2364 @@
+/* version: cacheBust1114d */
+
+
+
+window.DashApp = {
+
+
+
+renderSystemTip() { try { const u = (window.API && typeof window.API.user === 'function') ? (window.API.user() || {}) : {}; const role = parseInt(u.role, 10) || 0; 
+
+  const sysBadge = document.getElementById("tip-badge-system");
+
+  const pendingBadge = document.getElementById("tip-badge-pending");
+
+  const adminBadge = document.getElementById("tip-badge-admin");
+
+  const vipBadge = document.getElementById("tip-badge-vip");
+
+  const dynAdminBtn = document.getElementById("dyn-admin-btn");
+
+  if (sysBadge) sysBadge.style.display = "";
+
+  if (pendingBadge) pendingBadge.style.display = (role >= 1) ? "" : "none";
+
+  if (adminBadge) adminBadge.style.display = (role >= 1) ? "" : "none";
+
+  if (vipBadge) vipBadge.style.display = (role >= 2) ? "" : "none";
+
+  if (dynAdminBtn) dynAdminBtn.style.display = (role >= 1) ? "" : "none";
+
+  const greeting = document.getElementById("welcome-greeting");
+
+  if (greeting) {
+
+    const name = u.nickname || u.account_no || "鐢ㄦ埛";
+
+    const now = new Date(); const hour = now.getHours(); const period = hour < 12 ? "上午好" : (hour < 18 ? "下午好" : "晚上好");
+
+    greeting.textContent = period + "，" + name + "";
+
+  }
+
+  const dateEl = document.getElementById("welcome-date");
+
+  if (dateEl) {
+
+    const now = new Date();
+
+    const days = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+
+    dateEl.textContent = "今天是 " + now.getFullYear() + "年" + (now.getMonth()+1) + "月" + now.getDate() + "日 " + days[now.getDay()];
+
+  }
+
+  const userNav = document.querySelector("#sidebar .flex-1.min-w-0 .text-sm.font-medium");
+
+  const userRole = document.querySelector("#sidebar .flex-1.min-w-0 .text-xs.text-white\\/50");
+
+  if (userNav) userNav.textContent = u.nickname || u.account_no || "鐢ㄦ埛鏄电О";
+
+  if (userRole) userRole.textContent = role >= 2 ? "瓒呯骇VIP管理员" : (role >= 1 ? "管理员" : "普通用户");
+
+  const avatarEl = document.querySelector("#sidebar .w-10.h-10.rounded-full");
+
+  if (avatarEl) avatarEl.textContent = (u.nickname || u.account_no || "用").charAt(0);
+
+  const tipsC = document.getElementById("home-tips-container");
+
+  if (tipsC) {
+
+    const tips = [];
+
+    // 原始提示信息(所有用户可见)
+
+    tips.push('<div class="glass-card" style="padding:10px 16px;background:#fef3c7;border-left:4px solid #f59e0b;margin-bottom:8px;"><strong>鈿狅笍 绯荤粺鎻愮ず</strong><br>本系统以后采用本地启动，数据保存在本地数据库中。请每隔一段时间查看一下数据，防止数据损坏或者丢失！</div>');
+
+    tips.push('<div class="glass-card" style="padding:10px 16px;background:#dbeafe;border-left:4px solid #3b82f6;margin-bottom:8px;"><strong>馃寪 局域网</strong><br>本系统支持同局域网访问，登录账号可在局域网控制中查看访问地址并开启服务。</div>');
+
+    const accountNo = String(u.account_no || "");
+
+    const isDefaultAdmin = accountNo === "100000" || accountNo === "123456";
+
+    const isSuperAdmin = role >= 2;
+
+    const isAdmin = role >= 1;
+
+    if (isDefaultAdmin) {
+
+      tips.push('<div class="glass-card warn" style="padding:10px 16px;background:#fef3c7;border-left:4px solid #f59e0b;margin-bottom:8px;"><strong>棣冩晙 瀹夊叏鎻愮ず</strong><br>当前使用默认管理员账号，建议在系统设置中修改密码。</div>');
+
+    }
+
+    if (isSuperAdmin) {
+
+      tips.push('<div class="glass-card" style="padding:10px 16px;background:#f3e8ff;border-left:4px solid #8b5cf6;margin-bottom:8px;"><strong>棣冩啱 瓒呯骇VIP管理员权限</strong><br>您可以配置远程访问、局域网控制、AI 功能检测和全部系统设置。</div>');
+
+    } else if (isAdmin) {
+
+      tips.push('<div class="glass-card" style="padding:10px 16px;background:#dbeafe;border-left:4px solid #3b82f6;margin-bottom:8px;"><strong>棣冩惖 绠＄悊鍔熻兘鎻愮ず</strong><br>您可以访问管理中心进行用户管理和 AI 功能检测。</div>');
+
+    } else {
+
+      tips.push('<div class="glass-card" style="padding:10px 16px;background:#dcfce7;border-left:4px solid #22c55e;margin-bottom:8px;"><strong>棣冨竴 娆㈣繋浣跨敤智能记账绯荤粺</strong><br>在交易记录中记录收支，在统计分析中查看财务状况。</div>');
+
+    }
+
+    tipsC.innerHTML = tips.join("");
+
+  }
+
+} catch (e) { console.warn("[system tip]", e); } },async init() { console.log("[DashApp.init] called");
+
+    this.setupMobileSidebar();
+
+
+
+    this.applyRoleUI();
+
+
+
+    this.charts = {};
+
+
+
+    // 公告横幅(非阻塞:先渲染其他数据,涓嶅奖鍝嶄富娴佺▼)
+
+
+
+    try {
+
+
+
+      this.renderAnnouncementsBanner();
+
+
+
+    } catch (e) { console.warn("[ann banner]", e); }
+
+
+
+    // 系统提示横幅(所有账号可见)
+
+
+
+    this.renderSystemTip();
+
+
+
+    // 数据恢复提示横幅(所有账号可见)
+
+
+
+    try {
+
+
+
+      this.renderRecycleWarningBanner();
+
+
+
+    } catch (e) { console.warn("[recycle banner]", e); }
+
+
+
+    const r = await API.dashSummary();
+
+
+
+    const data = r && r.data;
+
+
+
+    if (!data || r.code !== 0) {
+
+
+
+      const mainEl = document.querySelector(".dashboard-main");
+
+
+
+      if (mainEl) mainEl.insertAdjacentHTML("beforebegin", `<div class="px-5 mb-3"><div class="glass-card warn" style="padding:10px 16px;color:#b45309;background:#fffbeb;border-left:4px solid #f59e0b;">鈿狅笍 仪表板数据加载失败:${(r && r.msg) || "请确认后端已启动"}</div></div>`);
+
+
+
+      return;
+
+
+
+    }
+
+
+
+        this.renderCards(data.cards, data.meta);
+
+
+
+    this.renderQuick(data.quick_actions || []);
+
+
+
+    this.renderRecentTx(data.recent_transactions || []);
+
+
+
+    this.renderUrgentReminders(data.urgent_reminders || [], data.reminder_summary || {});
+
+
+
+    const td = await API.statsTrend();
+
+
+
+    if (td && td.code === 0) this.renderTrend(td.data);
+
+
+
+
+  },
+
+
+
+  _destroy(chart) {
+    try { if (chart && typeof chart.destroy === 'function') chart.destroy(); } catch (_) {}
+  },
+
+  _destroyCanvas(ctx) {
+    try { if (ctx && ctx.parentElement) ctx.parentElement.removeChild(ctx); } catch (_) {}
+  },
+
+  _bannerStyle(level) {
+
+
+
+    const L = String(level || "info").toLowerCase();
+
+
+
+    const map = {
+
+
+
+      info:    { bg: "#dbeafe", fg: "#1e40af", border: "#3b82f6", icon: "棣冩惓" },
+
+
+
+      success: { bg: "#dcfce7", fg: "#166534", border: "#22c55e", icon: "棣冩惓" },
+
+
+
+      warning: { bg: "#fef3c7", fg: "#92400e", border: "#f59e0b", icon: "棣冩惓" },
+
+
+
+      danger:  { bg: "#fee2e2", fg: "#991b1b", border: "#ef4444", icon: "棣冩惓" },
+
+
+
+    };
+
+
+
+    return map[L] || map.info;
+
+
+
+  },
+
+
+
+  async renderAnnouncementsBanner() {
+
+
+
+    const wrap = document.getElementById("ann-banner-wrap");
+
+
+
+    if (!wrap) {
+
+
+
+      const mainEl = document.querySelector(".dashboard-main");
+
+
+
+      if (!mainEl) return;
+
+
+
+      const node = document.createElement("div");
+
+
+
+      node.id = "ann-banner-wrap";
+
+
+
+      node.className = "px-5";
+
+
+
+      node.style.marginBottom = "4px";
+
+
+
+      mainEl.insertBefore(node, mainEl.firstChild);
+
+
+
+    }
+
+
+
+    const box = document.getElementById("ann-banner-wrap");
+
+
+
+    if (!box) return;
+
+
+
+    const res = await API.getPublicAnnouncements(5);
+
+
+
+    const list = (res && res.code === 0 && res.data && res.data.list) || [];
+
+
+
+    if (!list.length) { box.innerHTML = ""; return; }
+
+
+
+    const now = new Date();
+
+
+
+    const cards = list.map((a, idx) => {
+
+
+
+      const st = this._bannerStyle(a.banner_level);
+
+
+
+      const pinned = !!a.is_pinned;
+
+
+
+      const title = String(a.title || "").trim();
+
+
+
+      const content = String(a.content || "").trim().replace(/\n/g, "<br>");
+
+
+
+      return `<div data-ann-id="${a.id}" ${idx > 0 ? 'style="margin-top:8px;"' : ''}
+
+
+
+        class="ann-banner-item"
+
+
+
+        style="position:relative;background:${st.bg};color:${st.fg};border:1px solid ${st.bg};border-left:4px solid ${st.border};border-radius:10px;padding:10px 14px 10px 14px;box-shadow:0 1px 2px rgba(0,0,0,.04);">
+
+
+
+        <div style="display:flex;gap:8px;align-items:flex-start;">
+
+
+
+          <div style="flex-shrink:0;font-size:16px;line-height:1.4;">${st.icon}</div>
+
+
+
+          <div style="flex:1;min-width:0;">
+
+
+
+            <div style="font-weight:700;font-size:13px;line-height:1.4;">
+
+
+
+              ${pinned ? '<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:4px;font-size:10px;margin-right:6px;display:inline-block;vertical-align:middle;">閳跨媴绗嶉埧鐙呯瑣 置顶</span>' : ''}
+
+
+
+              <span style="vertical-align:middle;">${window.escapeHtml ? window.escapeHtml(title) : title}</span>
+
+
+
+            </div>
+
+
+
+            ${content ? `<div style="font-size:12px;opacity:.9;margin-top:4px;line-height:1.55;white-space:pre-wrap;word-break:break-word;">${window.escapeHtml ? window.escapeHtml(content).replace(/&lt;br&gt;/g, "<br>") : content}</div>` : ''}
+
+
+
+          </div>
+
+
+
+          <button data-ann-close="${a.id}" style="border:0;background:transparent;font-size:16px;cursor:pointer;color:${st.fg};opacity:.55;padding:0 2px;line-height:1;flex-shrink:0;" title="关闭这条公告">?</button>
+
+
+
+        </div>
+
+
+
+      </div>`;
+
+
+
+    }).join("");
+
+
+
+    box.innerHTML = cards;
+
+
+
+    box.querySelectorAll("[data-ann-close]").forEach((b) => {
+
+
+
+      b.onclick = () => {
+
+
+
+        const id = b.getAttribute("data-ann-close");
+
+
+
+        const item = box.querySelector(`[data-ann-id="${id}"]`);
+
+
+
+        if (item) try { item.style.display = "none"; } catch (_) {}
+
+
+
+      };
+
+
+
+    });
+
+
+
+  },
+
+
+
+  renderCards(cards, meta) {
+
+    // Stats cards are now inline in the template (no stats-row needed)
+
+    console.log("[renderCards] cards:", cards ? cards.length : 0);
+
+    if (!cards || !cards.length) { console.warn("[renderCards] no cards"); return; }
+
+    const keepKeys = ['month_income', 'month_expense', 'month_balance', 'total_asset'];
+
+    cards = cards.filter(c => keepKeys.includes(c.key));
+
+    const palette = {
+
+      month_income: ["#16a34a", "#dcfce7"],
+
+      month_expense: ["#dc2626", "#fee2e2"],
+
+      month_balance: ["#2563eb", "#dbeafe"],
+
+      total_asset: ["#7c3aed", "#ede9fe"],
+
+    };
+
+    const icons = {
+
+      month_income: '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>',
+
+      month_expense: '<path d="M12 5v14"/><path d="M5 12l7 7 7-7"/>',
+
+      month_balance: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M2 10h20"/>',
+
+      total_asset: '<circle cx="12" cy="12" r="10"/><path d="M12 6v12"/><path d="M15 9H9.5a2.5 2.5 0 000 5h5a2.5 2.5 0 010 5H6"/>',
+
+    };
+
+    // Update stat cards
+
+    const incEl = document.getElementById('stat-income-value');
+
+    const expEl = document.getElementById('stat-expense-value');
+
+    const balEl = document.getElementById('stat-balance-value');
+
+    const astEl = document.getElementById('stat-asset-value');
+
+    const incTrend = document.getElementById('stat-income-trend');
+
+    const expTrend = document.getElementById('stat-expense-trend');
+
+    const balTrend = document.getElementById('stat-balance-trend');
+
+    const astTrend = document.getElementById('stat-asset-trend');
+
+    const fmt = (v) => '\u00a5 ' + Number(v || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+    if (incEl) incEl.textContent = fmt(cards.find(x=>x.key==='month_income')?.amount);
+
+    if (expEl) expEl.textContent = fmt(cards.find(x=>x.key==='month_expense')?.amount);
+
+    if (balEl) balEl.textContent = fmt(cards.find(x=>x.key==='month_balance')?.amount);
+
+    if (astEl) astEl.textContent = fmt(cards.find(x=>x.key==='total_asset')?.amount);
+
+    if (incTrend) { const d=cards.find(x=>x.key==='month_income'); if(d) incTrend.textContent = (d.trend_pct>=0?' ':' ')+'较上月 '+(Math.abs(d.trend_pct||0)).toFixed(1)+'%'; }
+
+    if (expTrend) { const d=cards.find(x=>x.key==='month_expense'); if(d) expTrend.textContent = (d.trend_pct>=0?' ':' ')+'较上月 '+(Math.abs(d.trend_pct||0)).toFixed(1)+'%'; }
+
+    if (balTrend) { const d=cards.find(x=>x.key==='month_balance'); if(d) balTrend.textContent = (d.trend_pct>=0?' ':' ')+'较上月 '+(Math.abs(d.trend_pct||0)).toFixed(1)+'%'; }
+
+    if (astTrend) { const d=cards.find(x=>x.key==='total_asset'); if(d) astTrend.textContent = (d.trend_pct>=0?' ':' ')+'较上月 '+(Math.abs(d.trend_pct||0)).toFixed(1)+'%'; }
+
+
+
+        // Stats cards rendered as static HTML in template
+
+
+
+  },
+
+
+
+  renderQuick(actions) {
+
+      // Quick actions are now static HTML in the new layout
+
+      return;
+
+      const col = document.getElementById("quick-col");
+
+      if (!col) return;
+
+
+
+    const palette = {
+
+
+
+      add_income: ["#16a34a", "#dcfce7", "12 5v14/M5 12h14"],
+
+
+
+      add_expense: ["#dc2626", "#fee2e2", "5 12h14"],
+
+
+
+      view_records: ["#2563eb", "#dbeafe", "8 7h11l-3-3/M17 17H6l3 3"],
+
+
+
+      analysis: ["#7c3aed", "#ede9fe", "3 3v18h18/M7 14l4-4 4 4 5-5"],
+
+
+
+      add_reminder: ["#f59e0b", "#fef3c7", "18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9/M13.73 21a2 2 0 01-3.46 0"],
+
+
+
+    };
+
+
+
+    const list = actions.slice(0, 4);
+
+
+
+    if (!list.length) return;
+
+
+
+    const h2 = col.querySelector("h2");
+
+
+
+    const grid = col.querySelector(".grid-cols-2");
+
+
+
+    if (h2) h2.textContent = "快捷功能";
+
+
+
+    if (grid) {
+
+
+
+      grid.innerHTML = list.map((a) => {
+
+
+
+        const p = palette[a.key] || palette.analysis;
+
+
+
+        const [color, bg] = [p[0], p[1]];
+
+
+
+        const ds = (p[2] || "").split("/");
+
+
+
+        const paths = ds.map((d) => {
+
+
+
+          const [tag, pts] = d.split(" ");
+
+
+
+          if (tag === "M") return `<path d="M ${pts.replace(/([A-Z])/g, "$1").trim()}" />`;
+
+
+
+          return `<${d.startsWith("c") ? "circle" : "rect"} ... />`;
+
+
+
+        }).join("");
+
+
+
+        // 更简单:使用通用加/鍥捐〃/鍒楄〃鍥炬爣
+
+
+
+        const svg =
+
+
+
+          a.key === "add_income" ? '<path d="M12 5v14"/><path d="M5 12h14"/>' :
+
+
+
+          a.key === "add_expense" ? '<path d="M5 12h14"/>' :
+
+
+
+          a.key === "view_records" ? '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18"/>' :
+
+
+
+          a.key === "add_reminder" ? '<path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/>' :
+
+
+
+          '<path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/>';
+
+
+
+        return `<button onclick="location.hash='${a.route || "#/dashboard/home"}'" class="flex flex-col items-center justify-center p-4 rounded-xl transition border" style="color:${color};background:${bg};border-color:${bg};">
+
+
+
+          <div class="w-12 h-12 rounded-full text-white flex items-center justify-center mb-2" style="background:${color};">
+
+
+
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="w-6 h-6">${svg}</svg>
+
+
+
+          </div>
+
+
+
+          <span class="text-sm font-medium">${a.title}</span>
+
+
+
+        </button>`;
+
+
+
+      }).join("");
+
+
+
+    }
+
+
+
+  },
+
+
+
+  renderRecentTx(items) {
+
+
+
+    const listE = document.getElementById("trans-list");
+
+
+
+    if (!listE) return;
+
+
+
+    if (!items || !items.length) {
+
+
+
+      listE.innerHTML = `<div class="empty-state" style="padding:20px;"><div class="empty-title" style="font-size:14px;">鏆傛棤浜ゆ槗璁板綍</div><div class="empty-desc">点击“+ 添加交易”开始记账</div></div>`;
+
+
+
+      return;
+
+
+
+    }
+
+
+
+    const total = Array.isArray(items) ? items.length : 0;
+
+
+
+    const shown = Math.min(5, total);
+
+
+
+    const more = total > shown ? total - shown : 0;
+
+
+
+    const rows = items.slice(0, shown).map((it) => {
+
+
+
+      const isIn = it.type === "鏀跺叆";
+
+
+
+      const cls = isIn ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600";
+
+
+
+      const amtCls = isIn ? "text-green-600" : "text-red-600";
+
+
+
+      const svg = isIn
+
+
+
+        ? '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>'
+
+
+
+        : '<path d="M12 5v14"/><path d="M5 12l7 7 7-7"/>';
+
+
+
+      const sign = isIn ? "+" : "-";
+
+
+
+      const roomRaw = it.room_no || it.room || "";
+
+
+
+      const room = roomRaw ? `  鎴块棿${roomRaw}` : "";
+
+
+
+      return `<div class="flex items-center gap-3 px-2 py-3 hover:bg-gray-50">
+
+
+
+        <div class="w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${cls}">
+
+
+
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5">${svg}</svg>
+
+
+
+        </div>
+
+
+
+        <div class="flex-1 min-w-0">
+
+
+
+          <div class="text-sm font-medium text-gray-800 truncate">${it.category || it.type || "浜ゆ槗"}  ${it.description || it.note || "(无描述)"}</div>
+
+
+
+          <div class="text-xs text-gray-500 mt-0.5">${it.trans_date || it.date || ""}${room}</div>
+
+
+
+        </div>
+
+
+
+        <div class="text-right shrink-0">
+
+
+
+          <div class="text-sm font-bold ${amtCls}">${sign} ${Number(it.amount || 0).toFixed(2)}</div>
+
+
+
+        </div>
+
+
+
+      </div>`;
+
+
+
+    }).join("");
+
+
+
+    const moreHtml = more
+
+
+
+      ? `<a href="#/dashboard/bills" class="tx-more-link" style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;padding:10px 4px 4px;color:#3b82f6;font-size:13px;font-weight:600;border-top:1px dashed #e2e8f0;">杩樻湁 ${more} 鏉℃湭鏄剧ず  閺屻儳婀呴崗銊╁劥 </a>`
+
+
+
+      : `<a href="#/dashboard/bills" class="tx-more-link" style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px;padding:10px 4px 4px;color:#3b82f6;font-size:13px;font-weight:600;border-top:1px dashed #e2e8f0;">鏌ョ湅鍏ㄩ儴浜ゆ槗 </a>`;
+
+
+
+    listE.innerHTML = rows + moreHtml;
+
+
+
+    // 顶部“查看全部 ”链接跳转 bills
+
+
+
+    const col = document.querySelector(".trans-col h2 a");
+
+
+
+    if (col) col.href = "#/dashboard/bills";
+
+
+
+  },
+
+
+
+  renderUrgentReminders(reminders, sm) {
+
+
+
+    // 3 列中间卡片:涓婃柟"异常房间总览"濠㈠爢鍐ㄥ耿 + 涓嬫柟"紧急收租提醒"鍒楄〃 + 閺傛澘缂撻幐澶愭尦
+
+
+
+    // 紧急收租提醒渲染到快捷操作区域旁边
+
+    const quickArea = document.querySelector(".grid-cols-3");
+
+    if (!quickArea) return;
+
+
+
+    const smObj = sm || {};
+
+
+
+    const n_over = parseInt(smObj.overdue, 10) || 0;
+
+
+
+    const n_soon = parseInt(smObj.due_soon, 10) || 0;
+
+
+
+    const n_lease = parseInt(smObj.lease_end_soon, 10) || 0;
+
+
+
+    const abnormal_total = n_over + n_soon + n_lease;
+
+
+
+    const smLine =
+
+
+
+      `待处理 <b style="color:#b91c1c;">${smObj.pending || 0}</b>  閫炬湡 <b style="color:#dc2626;">${n_over}</b>  2d内 <b style="color:#d97706;">${n_soon}</b>  7d绉熸湡 <b style="color:#7c3aed;">${n_lease}</b>`;
+
+
+
+    // 绉熼噾/绉熸湡鍏虫敞鎻愮ず
+
+
+
+    const rent_overdue = parseInt(smObj.rent_overdue, 10) || 0;
+
+
+
+    const rent_today = parseInt(smObj.rent_today, 10) || 0;
+
+
+
+    const rent_due_7d = parseInt(smObj.rent_due_7d, 10) || 0;
+
+
+
+    const rent_due_3d = parseInt(smObj.rent_due_3d, 10) || 0;
+
+
+
+    const lease_1y = parseInt(smObj.lease_due_365d, 10) || 0;
+
+
+
+    const lease_30d = parseInt(smObj.lease_due_30d, 10) || 0;
+
+
+
+    const rentFocus = rent_overdue + rent_today + rent_due_3d + rent_due_7d;
+
+
+
+    const focusLine = `<div class="text-xs mt-1"><span style="color:#b91c1c;">鈿狅笍 ${rentFocus}</span> 间租金需关注  <span style="color:#7c3aed;">鈿狅笍 ${lease_30d + lease_1y}</span> 间租期快到期</div>`;
+
+
+
+    const rows = (reminders || []).slice(0, 4).map((r) => {
+
+
+
+      const tag = r.smart_tag || "";
+
+
+
+      const cls =
+
+
+
+        tag === "已逾期" ? "tag-bad" : tag === "閸楀啿鐨㈤崚鐗堟埂(2d内)" ? "tag-warn" : tag === "绉熸湡鍗冲皢缁撴潫(7d内)" ? "tag-accent" : "tag-ok";
+
+
+
+      const rowCls =
+
+
+
+        tag === "已逾期" ? "rem-row-overdue" : tag === "閸楀啿鐨㈤崚鐗堟埂(2d内)" ? "rem-row-due-soon" : tag === "绉熸湡鍗冲皢缁撴潫(7d内)" ? "rem-row-lease-end" : "";
+
+
+
+
+
+
+
+      // 租金状态颜色标签
+
+
+
+      const rdl = r.rent_days_left;
+
+
+
+      let rentBadgeCls = "tag-rent-normal", rentBadgePrefix = "";
+
+
+
+      if (rdl != null && (r.status || "未完成") !== "已完成" && r.status !== "已确认") {
+
+
+
+        if (rdl < 0) { rentBadgeCls = "tag-rent-overdue"; rentBadgePrefix = "?"; }
+
+
+
+        else if (rdl === 0) { rentBadgeCls = "tag-rent-today"; rentBadgePrefix = "鈿狅笍"; }
+
+
+
+        else if (rdl <= 3) { rentBadgeCls = "tag-rent-3d"; rentBadgePrefix = "鈿狅笍"; }
+
+
+
+        else if (rdl <= 7) { rentBadgeCls = "tag-rent-7d"; rentBadgePrefix = "鈿狅笍"; }
+
+
+
+        else if (rdl <= 15) { rentBadgeCls = "tag-rent-15d"; }
+
+
+
+        else if (rdl <= 30) { rentBadgeCls = "tag-rent-30d"; }
+
+
+
+      }
+
+
+
+
+
+
+
+      // 租期状态颜色标签
+
+
+
+      const ldl = r.lease_days_left;
+
+
+
+      let leaseBadgeCls = "tag-lease-none", leaseBadgePrefix = "";
+
+
+
+      if (ldl != null) {
+
+
+
+        if (ldl < 0) { leaseBadgeCls = "tag-lease-expired"; leaseBadgePrefix = "?"; }
+
+
+
+        else if (ldl === 0) { leaseBadgeCls = "tag-lease-today"; leaseBadgePrefix = "鈿狅笍"; }
+
+
+
+        else if (ldl <= 7) { leaseBadgeCls = "tag-lease-7d"; leaseBadgePrefix = "鈿狅笍"; }
+
+
+
+        else if (ldl <= 30) { leaseBadgeCls = "tag-lease-30d"; leaseBadgePrefix = "鈿狅笍"; }
+
+
+
+        else if (ldl <= 90) { leaseBadgeCls = "tag-lease-90d"; }
+
+
+
+        else if (ldl <= 180) { leaseBadgeCls = "tag-lease-180d"; }
+
+
+
+        else if (ldl <= 365) { leaseBadgeCls = "tag-lease-365d"; }
+
+
+
+        else { leaseBadgeCls = "tag-lease-normal"; }
+
+
+
+      }
+
+
+
+
+
+
+
+      return `<div class="py-2 ${rowCls}" style="border-left: 4px solid transparent; padding-left: 8px; border-bottom: 1px solid #f1f5f9;">
+
+
+
+        <div class="flex items-center justify-between">
+
+
+
+          <div class="min-w-0">
+
+
+
+            <div class="text-sm font-semibold text-gray-800 truncate">鎴块棿 <b>${r.room_no || r.room || "-"}</b>  ${Number(r.rent_amount || r.amount || 0).toFixed(2)}</div>
+
+
+
+            <div class="text-xs text-gray-500 mt-0.5">鍒版湡:${r.due_date || r.expire_date || "-"}  绉熸湡:${r.lease_end_date || "-"}</div>
+
+
+
+          </div>
+
+
+
+          <span class="tag-pill ${cls}" style="flex-shrink:0;">${tag || "-"}</span>
+
+
+
+        </div>
+
+
+
+        <div class="flex flex-wrap gap-1 mt-1.5">
+
+
+
+          <span class="tag-pill-sm ${rentBadgeCls}" title="${r.rent_status || ""}">${rentBadgePrefix}${r.rent_status || "无提醒"}</span>
+
+
+
+          <span class="tag-pill-sm ${leaseBadgeCls}" title="${r.lease_status || ""}">${leaseBadgePrefix}${r.lease_status || "未设置租期结束日期"}</span>
+
+
+
+        </div>
+
+
+
+      </div>`;
+
+
+
+    }).join("");
+
+
+
+    budgetCol.innerHTML = `
+
+
+
+      <div class="h-80 bg-white rounded-xl shadow flex flex-col overflow-hidden">
+
+
+
+        <div class="dash-alert-card" style="border-radius:0;border:0;border-bottom:1px solid #fecdd3;box-shadow:none;padding:14px 18px 14px;" onclick="location.hash='#/dashboard/reminders'">
+
+
+
+          <div class="dash-alert-card__title-row">
+
+
+
+            <div class="dash-alert-card__title">
+
+
+
+              <span class="pulse-dot"></span>
+
+
+
+              <span>异常房间总览</span>
+
+
+
+            </div>
+
+
+
+            <div class="dash-alert-card__more">鐐瑰嚮鏌ョ湅鍏ㄩ儴 </div>
+
+
+
+          </div>
+
+
+
+          <div class="dash-alert-card__total">
+
+
+
+            <div>
+
+
+
+              <div class="big">${abnormal_total}</div>
+
+
+
+              <div class="label">间异常房间需要关注</div>
+
+
+
+            </div>
+
+
+
+            <div class="icon-box">閳跨媴绗嶉埧鐙呯瑣</div>
+
+
+
+          </div>
+
+
+
+          <div class="dash-alert-card__breakdown">
+
+
+
+            <div class="break b-red">
+
+
+
+              <div class="num">${n_over}</div>
+
+
+
+              <div class="name">閳跨媴绗嶉埧鐙呯瑣 已逾期</div>
+
+
+
+            </div>
+
+
+
+            <div class="break b-orange">
+
+
+
+              <div class="num">${n_soon}</div>
+
+
+
+              <div class="name">閳跨媴绗嶉埧鐙呯瑣 2婢垛晛鍞撮崚鐗堟埂</div>
+
+
+
+            </div>
+
+
+
+            <div class="break b-purple">
+
+
+
+              <div class="num">${n_lease}</div>
+
+
+
+              <div class="name">閳跨媴绗嶉埧鐙呯瑣 7澶╁唴绉熸湡缁撴潫</div>
+
+
+
+            </div>
+
+
+
+          </div>
+
+
+
+        </div>
+
+
+
+
+
+
+
+        <div style="padding:10px 18px 0;">
+
+
+
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+
+
+
+            <h2 class="text-base font-bold text-gray-800">紧急收租提醒</h2>
+
+
+
+            <a href="#/dashboard/reminders" class="text-sm text-cblue hover:underline">閺屻儳婀呴崗銊╁劥 </a>
+
+
+
+          </div>
+
+
+
+          <div class="text-xs text-gray-500 mt-1">${smLine}</div>
+
+
+
+          ${focusLine}
+
+
+
+        </div>
+
+
+
+        <div class="flex-1 overflow-auto px-5 pb-2 pr-3">${rows || `<div class="empty-state" style="padding:20px;"><div class="empty-title" style="font-size:14px;">暂无紧急提醒</div><div class="empty-desc">快去新建提醒,不错过每笔房租 棣冨綌</div></div>`}</div>
+
+
+
+        <div style="padding:10px 18px 14px;">
+
+
+
+          <button onclick="location.hash='#/dashboard/reminders'" class="btn-primary" style="width:100%;">+ 新建收租提醒</button>
+
+
+
+        </div>
+
+
+
+      </div>`;
+
+
+
+    // 同步侧栏菜单感叹号角标(首页直接显示异常数)
+
+
+
+    const sb = document.getElementById("sb-reminders-exclaim");
+
+
+
+    if (sb) {
+
+
+
+      if (abnormal_total > 0) {
+
+
+
+        sb.className = "sb-exclaim";
+
+
+
+        sb.style.display = "inline-flex";
+
+
+
+        sb.innerHTML = `<span class="sb-excl-badge">${abnormal_total > 99 ? "99+" : abnormal_total}</span>`;
+
+
+
+        sb.title = `收租提醒:${abnormal_total} 间异常(閫炬湡${n_over} / 2d内${n_soon} / 绉熸湡7d${n_lease})`;
+
+
+
+      } else {
+
+
+
+        sb.className = "";
+
+
+
+        sb.style.display = "none";
+
+
+
+        sb.innerHTML = "";
+
+
+
+        try { sb.removeAttribute("title"); } catch(_) {}
+
+
+
+      }
+
+
+
+    }
+
+
+
+    _swapRentTextForMobileDash(budgetCol || document.querySelector(".dashboard-main") || document.getElementById("mod-dashboard-content"));
+
+
+
+  },
+
+
+
+  renderTrend(d) {
+
+
+
+    if (!window.Chart) return;
+
+
+
+    const ctx = document.getElementById("dashboard-trend");
+
+
+
+    if (!ctx || !d) return;
+
+
+
+    this._destroy(this.charts.trend);
+
+
+
+    this._destroyCanvas(ctx);
+
+
+
+    this.charts.trend = null;
+
+
+
+    const labels = Array.isArray(d.months) ? d.months.slice() : [];
+
+
+
+    const income = Array.isArray(d.income) ? d.income.slice() : [];
+
+
+
+    const expense = Array.isArray(d.expense) ? d.expense.slice() : [];
+
+
+
+    const balance = Array.isArray(d.balance) ? d.balance.slice() : [];
+
+
+
+    const wrap = ctx.parentElement;
+
+
+
+    const isMobile = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+
+
+
+    const targetH = isMobile ? 280 : 320;
+
+
+
+    if (wrap) {
+
+
+
+      wrap.style.position = "relative";
+
+
+
+      wrap.style.flex = "0 0 auto";
+
+
+
+      wrap.style.height = targetH + "px";
+
+
+
+      wrap.style.minHeight = targetH + "px";
+
+
+
+      wrap.style.width = "100%";
+
+
+
+    }
+
+
+
+    ctx.style.display = "block";
+
+
+
+    ctx.style.width = "100%";
+
+
+
+    ctx.style.height = targetH + "px";
+
+
+
+    ctx.height = targetH * 2;
+
+
+
+    const card = wrap && wrap.parentElement;
+
+
+
+    if (card) {
+
+
+
+      card.style.minHeight = (targetH + 110) + "px";
+
+
+
+      card.style.height = "auto";
+
+
+
+    }
+
+
+
+    const baseOpts = (window._baseChartOpts || window.baseChartOpts) ? ((window._baseChartOpts || window.baseChartOpts)()) : {};
+
+
+
+    const isMobileTrend2 = window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+
+
+
+    this.charts.trend = new Chart(ctx, {
+
+
+
+      type: "line",
+
+
+
+      data: {
+
+
+
+        labels,
+
+
+
+        datasets: [
+
+
+
+          { label: "鏀跺叆", data: income, borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.12)", fill: true, tension: 0.35 },
+
+
+
+          { label: "支出", data: expense, borderColor: "#dc2626", backgroundColor: "rgba(220,38,38,0.08)", fill: true, tension: 0.35 },
+
+
+
+          { label: "缁撲綑", data: balance, type: "bar", backgroundColor: "rgba(99,102,241,0.55)", barPercentage: 0.6 },
+
+
+
+        ],
+
+
+
+      },
+
+
+
+      options: Object.assign({}, baseOpts, isMobileTrend2 ? { layout: { padding: { bottom: 30 } } } : {}, {
+
+
+
+        responsive: true,
+
+
+
+        maintainAspectRatio: false,
+
+
+
+      }),
+
+
+
+    });
+  },
+
+  async renderExpenseDonut() {
+
+    if (!window.Chart) return;
+
+    const ctx = document.getElementById("donut-chart");
+
+    if (!ctx) return;
+
+    try {
+
+      const r = await API.statsPie(12);
+
+      if (!r || r.code !== 0 || !r.data || !r.data.categories) return;
+
+      const cats = r.data.categories.slice(0, 6);
+
+      if (!cats.length) return;
+
+      this._destroy(this.charts.donut);
+
+      this._destroyCanvas(ctx);
+
+      this.charts.donut = null;
+
+      const colors = ["#6366f1","#8b5cf6","#ec4899","#f59e0b","#10b981","#3b82f6"];
+
+      this.charts.donut = new Chart(ctx, {
+
+        type: "doughnut",
+
+        data: {
+
+          labels: cats.map(c => c.category || c.name),
+
+          datasets: [{
+
+            data: cats.map(c => c.amount || c.value || 0),
+
+            backgroundColor: colors.slice(0, cats.length),
+
+            borderWidth: 2,
+
+            borderColor: "#fff"
+
+          }]
+
+        },
+
+        options: {
+
+          responsive: true,
+
+          maintainAspectRatio: false,
+
+          cutout: "65%",
+
+          plugins: {
+
+            legend: { display: false },
+
+            tooltip: {
+
+              callbacks: {
+
+                label: function(ctx) {
+
+                  const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
+
+                  const pct = total > 0 ? Math.round(ctx.parsed/total*100) : 0;
+
+                  return ctx.parsed != null ? ctx.label + ": " + ctx.parsed.toLocaleString() + " (" + pct + "%)" : "";
+
+                }
+
+              }
+
+            }
+
+          }
+
+        }
+
+      });
+
+      const legendEl = document.getElementById("expense-legend");
+
+      if (legendEl) {
+
+        legendEl.innerHTML = cats.slice(0, 5).map((c, i) => {
+
+          const total = cats.reduce((a,b)=>a+(b.amount||b.value||0), 0);
+
+          const pct = total > 0 ? Math.round((c.amount||c.value||0)/total*100) : 0;
+
+          return `<div class="flex items-center justify-between text-xs"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${colors[i]}"></span>${c.category || c.name}</span><span class="text-gray-500">${pct}%</span></div>`;
+
+        }).join("");
+
+      }
+
+    } catch(e) { console.warn("[expense donut]", e); }
+
+  },
+
+
+
+
+
+
+
+
+
+  setupMobileSidebar() {
+
+
+
+    const btn = document.getElementById("mobile-menu-btn");
+
+
+
+    const sb = document.getElementById("sidebar");
+
+
+
+    const mask = document.getElementById("mobile-menu-mask");
+
+
+
+    if (!btn || !sb || !mask) return;
+
+
+
+    if (btn.__mobileSidebarBound) return;
+
+
+
+    btn.__mobileSidebarBound = true;
+
+
+
+    const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
+
+
+
+    const open = () => {
+
+
+
+      if (!isMobile()) return;
+
+
+
+      sb.classList.add("mobile-open");
+
+
+
+      mask.classList.remove("hidden");
+
+
+
+      mask.style.pointerEvents = "auto";
+
+
+
+      requestAnimationFrame(() => mask.classList.add("show"));
+
+
+
+    };
+
+
+
+    const close = () => {
+
+
+
+      sb.classList.remove("mobile-open");
+
+
+
+      mask.classList.remove("show");
+
+
+
+      mask.style.pointerEvents = "none"; /* 立即停止拦截,涓嶇瓑 220ms 杩囨浮 */
+
+
+
+      setTimeout(() => mask.classList.add("hidden"), 220);
+
+
+
+    };
+
+
+
+    btn.addEventListener("click", (e) => {
+
+
+
+      e.preventDefault();
+
+
+
+      e.stopPropagation();
+
+
+
+      sb.classList.contains("mobile-open") ? close() : open();
+
+
+
+    });
+
+
+
+    mask.addEventListener("click", close);
+
+
+
+    sb.querySelectorAll("a.menu-item, a[href^='#/dashboard']").forEach((a) => {
+
+
+
+      a.addEventListener("click", () => {
+
+
+
+        if (isMobile()) setTimeout(close, 80);
+
+
+
+      });
+
+
+
+    });
+
+
+
+    const logoutBtn = sb.querySelector("button[onclick*='logout']");
+
+
+
+    if (logoutBtn) logoutBtn.addEventListener("click", () => { if (isMobile()) close(); });
+
+
+
+    const mq = window.matchMedia("(max-width: 768px)");
+
+
+
+    const onChange = (e) => {
+
+
+
+      if (!e.matches) {
+
+
+
+        sb.classList.remove("mobile-open");
+
+
+
+        mask.classList.remove("show");
+
+
+
+        mask.classList.add("hidden");
+
+
+
+      }
+
+
+
+    };
+
+
+
+    try { mq.addEventListener("change", onChange); } catch (_) { try { mq.addListener(onChange); } catch (_) {} }
+
+
+
+
+
+
+
+  },
+
+
+
+  applyRoleUI() {
+
+
+
+    try {
+
+
+
+
+
+
+
+
+
+
+
+      // Try API.user first, then localStorage directly
+
+
+
+      let u = {};
+
+
+
+      if (window.API && typeof window.API.user === "function") {
+
+
+
+        u = window.API.user() || {};
+
+
+
+      }
+
+
+
+      if (!u.role) {
+
+
+
+        try {
+
+
+
+          const stored = JSON.parse(localStorage.getItem("account_app_user") || "{}");
+
+
+
+          if (stored && stored.role) u = stored;
+
+
+
+        } catch (_) {}
+
+
+
+      }
+
+
+
+      const role = parseInt(u.role, 10) || 0;
+
+
+
+      const adminMenus = document.querySelectorAll("[data-admin-menu]");
+
+
+
+      adminMenus.forEach((el) => { el.style.display = role >= 2 ? "" : "none"; });
+
+
+
+      const lanMenus = document.querySelectorAll("[data-lan-menu]");
+
+
+
+      lanMenus.forEach((el) => { el.style.display = role >= 1 ? "" : "none"; });
+
+
+
+      const allMenus = document.querySelectorAll("[data-all-menu]");
+
+
+
+      allMenus.forEach((el) => { el.style.display = ""; });
+
+
+
+      const sbUserCard = document.querySelector(".sidebar > .mx-2.mt-4");
+
+
+
+      if (sbUserCard) {
+
+
+
+        const sbNickEl = sbUserCard.querySelector(".flex-1 > div.truncate");
+
+
+
+        const sbRoleEl = sbUserCard.querySelector(".flex-1 > div.text-xs");
+
+
+
+        const sbAvatarEl = sbUserCard.querySelector(".w-10.h-10.rounded-full");
+
+
+
+        const nickText = (u && (u.nickname || u.account_no)) || "鐢ㄦ埛";
+
+
+
+        if (sbNickEl) sbNickEl.textContent = nickText;
+
+
+
+        if (sbRoleEl) {
+
+
+
+          sbRoleEl.textContent = role >= 2 ? "瓒呯骇VIP管理员" : (role === 1 ? "管理员" : "普通用户");
+
+
+
+          sbRoleEl.style.color = role >= 2 ? "#fbbf24" : "";
+
+
+
+        }
+
+
+
+        if (sbAvatarEl) {
+
+
+
+          const firstChar = (u && u.nickname) ? u.nickname.charAt(0) : ((u && u.account_no) ? u.account_no.charAt(0) : "用");
+
+
+
+          sbAvatarEl.textContent = firstChar;
+
+
+
+          if (role >= 2) {
+
+
+
+            sbAvatarEl.style.background = "linear-gradient(135deg,#f59e0b,#fbbf24)";
+
+
+
+            sbAvatarEl.style.color = "#78350f";
+
+
+
+          } else {
+
+
+
+            sbAvatarEl.style.background = "";
+
+
+
+            sbAvatarEl.style.color = "";
+
+
+
+          }
+
+
+
+        }
+
+
+
+      }
+
+
+
+    } catch (e) { console.warn("[applyRoleUI]", e); }
+
+
+
+  },
+
+
+
+  renderRecycleWarningBanner() {
+
+
+
+    try {
+
+
+
+      const mainEl = document.querySelector(".dashboard-main");
+
+
+
+      if (!mainEl) return;
+
+
+
+      let tipDiv = document.getElementById("home-recycle-tip");
+
+
+
+      if (tipDiv) tipDiv.remove();
+
+
+
+      const uid = (window.API && typeof window.API.currentUserId === "function") ? window.API.currentUserId() : 0;
+
+
+
+      if (!uid) return;
+
+
+
+      API.recycleInfo().then((r) => {
+
+
+
+        if (r && r.code === 0 && r.data) {
+
+
+
+          const d = r.data;
+
+
+
+          const totalDel = (d.transaction_count || 0) + (d.reminder_count || 0);
+
+
+
+          if (totalDel <= 0) return;
+
+
+
+          const html = "<div class=\"glass-card\" style=\"padding:10px 16px;background:#fef2f2;border-left:4px solid #ef4444;margin-bottom:12px;\"><strong>回收站提示</strong><br>您的回收站中有 " + (d.transaction_count || 0) + " 条交易记录和 " + (d.reminder_count || 0) + " 条提醒。数据将在 " + (d.purge_days || 60) + " 天后自动永久清除。如需恢复,请前往数据回收站操作。</div>";
+
+
+
+          tipDiv = document.createElement("div");
+
+
+
+          tipDiv.id = "home-recycle-tip";
+
+
+
+          tipDiv.className = "px-5 pt-0";
+
+
+
+          tipDiv.innerHTML = html;
+
+
+
+          const tipsC = document.getElementById("home-tips-container"); if (tipsC) { tipsC.appendChild(tipDiv); } else { const hm = document.getElementById("module-home"); if (hm) { hm.insertBefore(tipDiv, hm.firstChild); } else { mainEl.prepend(tipDiv); } }
+
+
+
+        }
+
+
+
+      }).catch((e) => { console.warn("[recycle banner]", e); });
+
+
+
+    } catch (e) { console.warn("[recycle banner]", e); }
+
+
+
+  },
+
+
+
+};
+
+
+
+
+
+
+
+/* 移动端侧边栏抽屉绑定:DOM 就绪即执行,不依赖登录/閺佺増宓侀崝鐘烘祰 */
+
+
+
+(function _bindMobileDrawerEarly() {
+
+
+
+  const run = () => { try { if (window.DashApp && typeof window.DashApp.setupMobileSidebar === "function") window.DashApp.setupMobileSidebar(); } catch (_) {} };
+
+
+
+
+
+
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+
+
+
+  else run();
+
+
+
+  if (!window.DashApp || !window.DashApp.setupMobileSidebar) {
+
+
+
+    let tries = 0;
+
+
+
+    const t = setInterval(() => {
+
+
+
+      tries++;
+
+
+
+      if (window.DashApp && typeof window.DashApp.setupMobileSidebar === "function") {
+
+
+
+        clearInterval(t);
+
+
+
+        run();
+
+
+
+      } else if (tries > 30) clearInterval(t);
+
+
+
+    }, 200);
+
+
+
+  }
+
+
+
+})();
+
+
+
+
+
+
+
+/* 移动端横滑表格手势守卫:
+
+
+
+ * 外层纵向容器是 touch-action: pan-y,用户在表格上手指斜滑时 90% 会被外层抢走纵向滚动；
+
+
+
+ * 这里用 body 浜嬩欢濮旀墭(表格是动态 DOM,每次 reload 会替换),touchmove 前 2 甯ч噷
+
+
+
+ * 一旦判定 |dx| > |dy| * 1.3 就 preventDefault 鎶㈠崰,让 Chromium 判给横滑容器的原生滚动,
+
+
+
+ * 不手写 scrollLeft(避免破坏惯性),只做手势抢占。 */
+
+
+
+(function _bindHScrollGuard() {
+
+
+
+  const run = () => {
+
+
+
+    const isMobile = () => window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+
+
+
+    const SELECTOR = ".data-table-wrap, .r-import-table-wrap, .table-wrap";
+
+
+
+    let startX = 0, startY = 0, scrollEl = null, locked = null;
+
+
+
+    const findScrollEl = (target) => target && target.closest ? target.closest(SELECTOR) : null;
+
+
+
+    document.addEventListener("touchstart", (e) => {
+
+
+
+      if (!isMobile() || !e.touches || e.touches.length !== 1) return;
+
+
+
+      startX = e.touches[0].clientX;
+
+
+
+      startY = e.touches[0].clientY;
+
+
+
+      scrollEl = findScrollEl(e.target);
+
+
+
+      locked = null;
+
+
+
+    }, { passive: true });
+
+
+
+    document.addEventListener("touchmove", (e) => {
+
+
+
+      if (!isMobile() || !e.touches || e.touches.length !== 1 || !scrollEl) return;
+
+
+
+      const dx = e.touches[0].clientX - startX;
+
+
+
+      const dy = e.touches[0].clientY - startY;
+
+
+
+      if (locked === null) {
+
+
+
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+
+
+
+        locked = Math.abs(dx) > Math.abs(dy) * 1.3 ? "h" : "v";
+
+
+
+      }
+
+
+
+      if (locked === "h") {
+
+
+
+        try { e.preventDefault(); } catch (_) {}
+
+
+
+      }
+
+
+
+    }, { passive: false });
+
+
+
+    document.addEventListener("touchend", () => { scrollEl = null; locked = null; }, { passive: true });
+
+
+
+  };
+
+
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+
+
+
+  else run();
+
+
+
+})();
+

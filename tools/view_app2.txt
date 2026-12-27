@@ -1,0 +1,193 @@
+ 150|     """返回当前版本时间戳，用于前端检测是否需要强制刷新。无需登录。"""
+ 151|     import time as _time
+ 152|     return jsonify({"code": 0, "data": {"v": str(int(_time.time()))}})
+ 153| 
+ 154| 
+ 155| @app.route("/api/system/announcement")
+ 156| @app.route("/api/system/announcements")
+ 157| def system_announcement():
+ 158|     """公共接口：获取当前生效公告列表；用户/登录页/首页顶部展示公告；无需登录。只返回当前生效中、未删除的。"""
+ 159|     from db import get_adapter
+ 160|     try:
+ 161|         limit = max(1, min(50, int(request.args.get("limit", 8) or 8)))
+ 162|     except Exception:
+ 163|         limit = 8
+ 164|     raw_list = get_adapter().list_public_announcements(limit=limit)
+ 165|     safe = []
+ 166|     for r in raw_list or []:
+ 167|         if not isinstance(r, dict):
+ 168|             continue
+ 169|         r["is_pinned"] = bool(int(r.get("is_pinned") or 0))
+ 170|         r["priority"] = int(r.get("priority") or 0)
+ 171|         safe.append(r)
+ 172|     return jsonify({"code": 0, "msg": "ok", "data": {"list": safe, "server_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}})
+ 173| 
+ 174| @app.get("/api/system/recycle-info")
+ 175| @login_required
+ 176| def system_recycle_info():
+ 177|     """公共接口：获取回收站信息和清理规则；所有登录账号均可访问"""
+ 178|     from db import get_adapter
+ 179|     uid = int(g.current_user["id"])
+ 180|     adapter = get_adapter()
+ 181|     stats = adapter.get_recycle_bin_stats(uid)
+ 182|     return jsonify({
+ 183|         "code": 0,
+ 184|         "msg": "ok",
+ 185|         "data": {
+ 186|             "transaction_count": stats.get("transaction_count", 0),
+ 187|             "reminder_count": stats.get("reminder_count", 0),
+ 188|             "income_deleted": stats.get("income_deleted", 0),
+ 189|             "expense_deleted": stats.get("expense_deleted", 0),
+ 190|             "purge_days": 60,
+ 191|             "purge_policy": "软删除的数据在回收站保留 60 天（约2个月），超出后将被自动永久清除，无法找回。请及时恢复需要的数据。",
+ 192|         },
+ 193|     })
+ 194| 
+ 195| 
+ 196| @app.route("/_clear_cache.html")
+ 197| def _serve_clear_cache():
+ 198|     return send_file(str(FRONTEND_DIR / "_clear_cache.html"))
+ 199| @app.route("/")
+ 200| def _serve_index():
+ 201|     html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+ 202|     # Inject no-cache headers into served HTML
+ 203|     html = html.replace('<head>', '<head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content=
+ 204|     origin = request.scheme + "://" + request.host
+ 205|     inject = "<script>window.__API_BASE__ = " + repr(origin) + ";</script>"
+ 206|     html = html.replace("<script src=\"/js/pwa-register.js\"></script>", inject + "<script src=\"/js/pwa-register.js\"></script>")
+ 207|     # Inject version-check script BEFORE any other JS loads
+ 208|     version_check = '<script>!function(){try{var s=localStorage.getItem("_sa_v"),t=null;fetch("/api/version",{credentials:"omit"}).then(function(r){return r.json()}).then(function(d){t=d&&d.data&&d.da
+ 209|     html = html.replace("</head>", version_check + "</head>", 1)
+ 210| 
+ 211|     import time
+ 212|     ts = str(int(time.time()))
+ 213|     import glob as _glob
+ 214|     _all_js = sorted([f.replace(str(FRONTEND_DIR), "").replace(chr(92), "/") for f in _glob.glob(str(FRONTEND_DIR / "js/**/*.js"), recursive=True)])
+ 215|     _all_css = sorted([f.replace(str(FRONTEND_DIR), "").replace(chr(92), "/").lstrip("/") for f in _glob.glob(str(FRONTEND_DIR / "css/**/*.css"), recursive=True)])
+ 216|     _all_icons = sorted(["/" + f.replace(str(FRONTEND_DIR), "").replace(chr(92), "/").lstrip("/") for f in _glob.glob(str(FRONTEND_DIR / "icons/**/*.*"), recursive=True)])
+ 217|     for suffix in ["/manifest.json","/sw.js"] + _all_js + _all_css + _all_icons:
+ 218|         param = "?t="+ts
+ 219|         html = html.replace(f'src="'+suffix+'"', f'src="'+suffix+param+'"')
+ 220|         html = html.replace(f'href="'+suffix+'"', f'href="'+suffix+param+'"')
+ 221|     return html
+ 222| @app.route("/<path:filename>")
+ 223| def _serve_static_file(filename):
+ 224|     target = (FRONTEND_DIR / filename).resolve()
+ 225|     if not str(target).startswith(str(FRONTEND_DIR.resolve())):
+ 226|         return jsonify({"code": 403, "msg": "禁止访问", "data": None}), 403
+ 227|     if target.is_file():
+ 228|         return send_file(str(target))
+ 229|     return jsonify({"code": 404, "msg": "资源不存在", "data": {"path": filename}}), 404
+ 230| 
+ 231| def _now_trace_id() -> str:
+ 232|     return datetime.now().strftime("%Y%m%d%H%M%S") + "-" + uuid.uuid4().hex[:6]
+ 233| 
+ 234| @app.errorhandler(400)
+ 235| def _h400(e):
+ 236|     tid = _now_trace_id()
+ 237|     logger.warning(f"[400][tid={tid}] {request.method} {request.path} | {str(e)[:200]}")
+ 238|     return jsonify({"code": 400, "msg": "请求参数不正确", "data": None, "trace_id": tid}), 400
+ 239| 
+ 240| @app.errorhandler(401)
+ 241| def _h401(e):
+ 242|     tid = _now_trace_id()
+ 243|     logger.info(f"[401][tid={tid}] {request.method} {request.path} | {getattr(e, 'description', '')[:200]}")
+ 244|     return (
+ 245|         jsonify(
+ 246|             {
+ 247|                 "code": 401,
+ 248|                 "msg": getattr(e, "description", "请先登录") or "请先登录",
+ 249|                 "data": None,
+ 250|                 "trace_id": tid,
+ 251|             }
+ 252|         ),
+ 253|         401,
+ 254|     )
+ 255| 
+ 256| @app.errorhandler(403)
+ 257| def _h403(e):
+ 258|     tid = _now_trace_id()
+ 259|     logger.warning(f"[403][tid={tid}] {request.method} {request.path}")
+ 260|     return jsonify({"code": 403, "msg": "您没有权限执行该操作", "data": None, "trace_id": tid}), 403
+ 261| 
+ 262| @app.errorhandler(404)
+ 263| def _h404(e):
+ 264|     return (
+ 265|         jsonify(
+ 266|             {
+ 267|                 "code": 404,
+ 268|                 "msg": "资源不存在",
+ 269|                 "data": {"path": request.path},
+ 270|                 "trace_id": _now_trace_id(),
+ 271|             }
+ 272|         ),
+ 273|         404,
+ 274|     )
+ 275| 
+ 276| @app.errorhandler(500)
+ 277| def _h500(e):
+ 278|     tid = _now_trace_id()
+ 279|     tb = traceback.format_exc(limit=100)
+ 280|     return (
+ 281|         jsonify(
+ 282|             {
+ 283|                 "code": 500,
+ 284|                 "msg": "服务繁忙请稍后重试",
+ 285|                 "data": None,
+ 286|                 "trace_id": tid,
+ 287|             }
+ 288|         ),
+ 289|         500,
+ 290|     )
+ 291| 
+ 292| @app.errorhandler(Exception)
+ 293| def _any(e):
+ 294|     from werkzeug.exceptions import HTTPException
+ 295|     if isinstance(e, HTTPException):
+ 296|         # 405/409/413/429 等保留原始状态码，别一律转成 500
+ 297|         return jsonify({
+ 298|             "code": e.code,
+ 299|             "msg": getattr(e, "description", "") or e.name,
+ 300|             "data": None,
+ 301|         }), e.code
+ 302|     tid = _now_trace_id()
+ 303|     tb = traceback.format_exc(limit=100)
+ 304|     logger.error(f"[EXC][tid={tid}] {request.method} {request.path} exc={type(e).__name__}:{e}\n{tb}")
+ 305|     return (
+ 306|         jsonify(
+ 307|             {
+ 308|                 "code": 500,
+ 309|                 "msg": "服务繁忙请稍后重试",
+ 310|                 "data": None,
+ 311|                 "trace_id": tid,
+ 312|             }
+ 313|         ),
+ 314|         500,
+ 315|     )
+ 316| 
+ 317| @app.after_request
+ 318| def set_cache_headers(response):
+ 319|     # Only no-cache for HTML and JSON (API responses)
+ 320|     if response.content_type and any(t in response.content_type for t in ['text/html', 'application/json']):
+ 321|         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+ 322|         response.headers["Pragma"] = "no-cache"
+ 323|         response.headers["Expires"] = "0"
+ 324|     else:
+ 325|         # Cache static assets (JS, CSS, images, manifest, sw.js) for 1 hour
+ 326|         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+ 327|     return response
+ 328| 
+ 329| if __name__ == "__main__":
+ 330|     _port = int(os.environ.get("PORT", 5000))
+ 331|     _ssl_cert = os.environ.get("SSL_CERTFILE")
+ 332|     _ssl_key = os.environ.get("SSL_KEYFILE")
+ 333|     
+ 334|     # 判断是否启用 HTTPS（用于 PWA iOS 访问）
+ 335|     use_https = bool(_ssl_cert and _ssl_key)
+ 336|     
+ 337|     if use_https:
+ 338|         logger.info(f"[{APP_VERSION}] Start HTTPS on https://127.0.0.1:{_port}")
+ 339|         app.run(host="127.0.0.1", port=_port, ssl_context=(_ssl_cert, _ssl_key), debug=False, threaded=True)
+ 340|     else:
+ 341|         logger.info(f"[{APP_VERSION}] Start HTTP on http://0.0.0.0:{_port} · DB_ADAPTER={config.DB_ADAPTER}")
+ 342|         app.run(host="0.0.0.0", port=_port, debug=False, threaded=True)

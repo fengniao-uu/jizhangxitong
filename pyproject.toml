@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jizhang-system"
+version = "1.0.0"
+description = "智能记账 / 房东收租管理系统"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = [
+    "flask>=3.0.0,<4.0.0",
+    "flask-cors>=4.0.0,<5.0.0",
+    "werkzeug>=3.0.1",
+    "asgiref>=3.7.2",
+    "PyJWT>=2.8.0,<3.0.0",
+    "python-dotenv>=1.0.0,<2.0.0",
+    "openpyxl>=3.1.2,<4.0.0",
+    "psycopg2-binary>=2.9.10",
+]
+
+[tool.setuptools]
+# 应用按脚本方式启动（web/启动系统.bat），源码在 web/backend/ 下，
+# 不作为可安装的 Python 包发布；原来的 backend.* / index 声明并不存在。
+packages = []
+py-modules = []

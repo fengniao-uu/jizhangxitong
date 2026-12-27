@@ -1,0 +1,100 @@
+﻿
+function _isMobileRem() {
+  return Boolean(
+    (window.matchMedia && window.matchMedia("(max-width: 768px)").matches) ||
+    (typeof window.innerWidth === "number" && window.innerWidth < 769) ||
+    (document.documentElement && document.documentElement.clientWidth < 769)
+  );
+}
+function _swapRentTextForMobile(rootEl) {
+  if (!rootEl || !_isMobileRem()) return;
+  try {
+    // 1) 替换 textNode
+    if (typeof document.createTreeWalker === "function") {
+      const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while (n = walker.nextNode()) {
+        if (n && n.nodeValue && typeof n.nodeValue === "string" && n.nodeValue.indexOf("收租") !== -1) {
+          n.nodeValue = n.nodeValue.replace(/收租/g, "收支");
+        }
+      }
+    }
+    // 2) 顺便替换常见的 title 提示
+    const all = rootEl.querySelectorAll ? rootEl.querySelectorAll("*") : [];
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i];
+      if (el && el.getAttribute && typeof el.getAttribute === "function") {
+        const t = el.getAttribute("title");
+        if (t && typeof t === "string" && t.indexOf("收租") !== -1) {
+          el.setAttribute("title", t.replace(/收租/g, "收支"));
+        }
+        const alt = el.getAttribute("alt");
+        if (alt && typeof alt === "string" && alt.indexOf("收租") !== -1) {
+          el.setAttribute("alt", alt.replace(/收租/g, "收支"));
+        }
+      }
+    }
+  } catch (_) {}
+}
+
+window.ModReminders = {
+  page: 1,
+  size: 12,
+  query: { status: "", smart_tag: "", keyword: "", room: "" },
+  items: [],
+  summary: null,
+  total: 0,
+  async init() {
+    this.importState = { preview_id: null, rows: [], valid: 0, invalid: 0   },\nasync openOcrModal() {
+    const modal = document.createElement("div");
+    modal.className = "modal-mask";
+    modal.innerHTML = `
+    <div class="modal-card" style="max-width:520px;">
+      <div class="modal-header">
+        <div class="modal-title">📷 拍照识别交易</div>
+        <button class="modal-close" data-act="close">✕</button>
+      </div>
+      <div class="modal-body" style="padding:20px;">
+        <div style="margin-bottom:16px;">
+          <label style="display:block;font-size:13px;color:#6b7280;margin-bottom:8px;">拍摄或上传账单照片</label>
+          <input id="ocr-file-input" type="file" accept="image/*" capture="environment" style="display:none;"/>
+          <button id="ocr-capture-btn" class="btn-primary" style="width:100%;padding:12px;">📷 拍照/选择图片</button>
+          <div id="ocr-preview-wrap" style="display:none;margin-top:12px;text-align:center;">
+            <img id="ocr-preview-img" style="max-width:100%;max-height:280px;border-radius:8px;border:1px solid #e5e7eb;"/>
+            <div id="ocr-status" style="margin-top:8px;font-size:13px;color:#6b7280;"></div>
+          </div>
+        </div>
+        <div id="ocr-result-wrap" style="display:none;margin-top:16px;padding:14px;background:#f8fafc;border-radius:8px;border:1px solid #e5e7eb;">
+          <div style="font-size:13px;font-weight:600;color:#374151;margin-bottom:10px;">识别结果</div>
+          <div id="ocr-result-text" style="font-size:12px;color:#6b7280;margin-bottom:12px;word-break:break-all;"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label style="font-size:12px;color:#9ca3af;">类型</label><input id="ocr-field-type" style="width:100%;padding:6px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:13px;"/></div>
+            <div><label style="font-size:12px;color:#9ca3af;">分类</label><input id="ocr-field-cat" style="width:100%;padding:6px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:13px;"/></div>
+            <div><label style="font-size:12px;color:#9ca3af;">金额</label><input id="ocr-field-amount" style="width:100%;padding:6px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:13px;"/></div>
+            <div><label style="font-size:12px;color:#9ca3af;">日期</label><input id="ocr-field-date" type="date" style="width:100%;padding:6px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:13px;"/></div>
+            <div><label style="font-size:12px;color:#9ca3af;">房间号</label><input id="ocr-field-room" placeholder="如 101" style="width:100%;padding:6px 8px;border:1px solid #e5e7eb;border-radius:6px;font-size:13px;"/></div>
+            <div><label style="font-size:12px;color:#9ca3af;">描述</label><input id="ocr-field-desc" style="width:100%;padding:6px 8px;border:1px solid #          </div>
+        </div>
+      </div>
+             </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" data-act="close">取消</button>
+        <button class="btn-primary" id="ocr-import-btn" disabled>导入交易</button>
+      </div>
+    </div>`;
+    document.body.appendChild(modal);
+    const close = () => modal.parentNode && modal.parentNode.removeChild(modal);
+    modal.querySelectorAll("[data-act=close]").forEach((x) => (x.onclick = close));
+    const fileInput = modal.querySelector("#ocr-file-input");
+    const previewImg = modal.querySelector("#ocr-preview-img");
+    const previewWrap = modal.querySelector("#ocr-preview-wrap");
+    const statusDiv = modal.querySelector("#ocr-status");
+    const resultWrap = modal.querySelector("#ocr-result-wrap");
+    const importBtn = modal.querySelector("#ocr-import-btn");
+    modal.querySelector("#ocr-capture-btn").onclick = () => fileInput.click();
+    fileInput.onchange = async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();

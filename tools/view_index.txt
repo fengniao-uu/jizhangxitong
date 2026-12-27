@@ -1,0 +1,72 @@
+index.html L60-130:
+  60|   <div class="sb-logo-text">智能记账系统</div>
+  61| </div>
+  62| <nav class="sb-nav">
+  63| <a href="#/dashboard/home" class="menu-item" data-all-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
+  64| <a href="#/dashboard/bills" class="menu-item" data-all-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="M16 21l4-4-4-4"/><path d="M20 17H4"/></svg>
+  65| <a href="#/dashboard/reminders" class="menu-item" data-all-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"
+  66| <a href="#/dashboard/stats" class="menu-item" data-all-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg></span
+  67| <div class="sb-sep"></div>
+  68| <a href="#/dashboard/admin" class="menu-item" data-admin-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline po
+  69| <a href="#/dashboard/members" class="menu-item" data-admin-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="
+  70| <a href="#/dashboard/lan" class="menu-item" data-lan-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg></s
+  71| <a href="#/dashboard/recycle" class="menu-item" data-admin-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 
+  72| <a href="#/dashboard/ai_detect" class="menu-item" data-admin-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>
+  73| <a href="#/dashboard/remote_access" class="menu-item" data-admin-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span><span cla
+  74| <a href="#/dashboard/settings" class="menu-item" data-admin-menu><span class="mi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M2
+  75| <div class="sb-bottom">
+  76| <div class="sb-user-card"></div>
+  77| <button onclick="doLogout()">退出登录</button>
+  78| </div>
+  79| </aside>
+  80| <main class="dashboard-main">
+  81| <header class="topbar" id="topbar">
+  82| <button id="mobile-menu-btn" class="tb-hamb" aria-label="菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  83| <div class="tb-title-wrap">
+  84|   <div class="tb-title" id="topbar-title">首页</div>
+  85|   <div class="tb-sub" id="topbar-sub">系统总览 · 快速掌握收支、房间与收租情况</div>
+  86| </div>
+  87| <div class="tb-actions">
+  88|   <div class="tb-dd" id="tb-export-dd">
+  89|     <button class="tb-btn" id="tb-export-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span>报表导出</s
+  90|     <div class="tb-dd-menu hidden" id="tb-export-menu">
+  91|       <a href="javascript:void(0)" data-act="tx">导出交易记录 (Excel)</a>
+  92|       <a href="javascript:void(0)" data-act="rem">导出收租提醒 (Excel)</a>
+  93|       <a href="#/dashboard/reports">打开报表中心</a>
+  94|     </div>
+  95|   </div>
+  96|   <button class="tb-icon" id="tb-bell" type="button" aria-label="收租提醒"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span c
+  97|   <button class="tb-icon" id="tb-help" type="button" aria-label="帮助"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+  98|   <div class="tb-dd" id="tb-user-dd">
+  99|     <button class="tb-user" id="tb-user-btn" type="button"><span class="tb-avatar" id="tb-avatar">管</span><span class="tb-uname" id="tb-uname">管理员</span><svg class="tb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=
+ 100|     <div class="tb-dd-menu hidden" id="tb-user-menu">
+ 101|       <a href="#/dashboard/settings">系统设置</a>
+ 102|       <a href="javascript:void(0)" id="tb-user-logout">退出登录</a>
+ 103|     </div>
+ 104|   </div>
+ 105| </div>
+ 106| </header>
+ 107| <div class="modules-wrap">
+ 108| 
+ 109| 
+ 110| 
+ 111| 
+ 112| 
+ 113| 
+ 114| 
+ 115| <div id="module-home" class="module-container">
+ 116| <div id="home-tips-container" class="home-tips-wrap"></div>
+ 117| <div id="mod-home-content"></div>
+ 118| </div>
+ 119| <div id="module-bills" class="module-container hidden"><div id="mod-bills-content"></div></div>
+ 120| <div id="module-reminders" class="module-container hidden"><div id="mod-reminders-content"></div></div>
+ 121| <div id="module-stats" class="module-container hidden"><div id="mod-stats-content"></div></div>
+ 122| <div id="module-reports" class="module-container hidden"><div id="mod-reports-content"></div></div>
+ 123| <div id="module-admin" class="module-container hidden"><div id="mod-admin-content"></div></div>
+ 124| <div id="module-members" class="module-container hidden"><div id="mod-members-content"></div></div>
+ 125| <div id="module-lan" class="module-container hidden"><div id="mod-lan-content"></div></div>
+ 126| <div id="module-recycle" class="module-container hidden"><div id="mod-recycle-content"></div></div>
+ 127| <div id="module-ai_detect" class="module-container hidden"><div id="mod-ai_detect-content"></div></div>
+ 128| <div id="module-remote_access" class="module-container hidden"><div id="mod-remote_access-content"></div></div>
+ 129| <div id="module-settings" class="module-container hidden"><div id="mod-settings-content"></div></div>
+ 130| </div>

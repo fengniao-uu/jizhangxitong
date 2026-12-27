@@ -1,0 +1,215 @@
+===== app.py (342 lines) =====
+import os, sys, logging, traceback, uuid
+from datetime import datetime
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_file, g
+from flask_cors import CORS
+
+import config  # noqa: E402
+from config import CORS_ORIGINS, JWT_SECRET, APP_VERSION, LOG_DIR
+from utils.decorators import login_required
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+from init_db import ensure_db_initialized
+
+_db_initialized = False
+
+def ensure_db_lazy():
+    global _db_initialized
+    if not _db_initialized:
+        try:
+            ensure_db_initialized()
+            _db_initialized = True
+        except Exception as e:
+            import logging
+            logging.getLogger("app").error(f"Database init failed: {e}")
+            raise
+
+app = Flask(__name__, static_folder=None)
+app.config["JWT_SECRET"] = JWT_SECRET
+app.config["JSON_AS_ASCII"] = False
+app.config["MAX_CONTENT_LENGTH"] = 32 * 1024 * 1024
+
+# Use dynamic origin reflection for proper CORS + credentials support
+CORS(app, resources={r"/api/*": {}}, supports_credentials=True)
+
+IS_CF = any(
+    k in os.environ for k in ("CF_PAGES", "CF_WORKER", "CLOUDFLARE_WORKER", "CF_PAGES_COMMIT_SHA")
+) or os.environ.get("WORKER_RUNTIME", "") == "cloudflare"
+
+try:
+    if not IS_CF:
+        os.makedirs(LOG_DIR, exist_ok=True)
+except Exception:
+    pass
+
+today_str = datetime.now().strftime("%Y%m%d")
+logger = logging.getLogger("app")
+logger.setLevel(logging.INFO)
+if not logger.handlers:
+    if not IS_CF:
+        try:
+            log_path = Path(LOG_DIR) / f"app-{today_str}.log"
+            file_handler = logging.FileHandler(str(log_path), encoding="utf-8")
+            file_handler.setLevel(logging.INFO)
+            file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s | %(message)s"))
+            logger.addHandler(file_handler)
+        except Exception:
+            pass
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setLevel(logging.INFO)
+    console_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s | %(message)s"))
+    logger.addHandler(console_handler)
+app.logger.handlers = logger.handlers
+app.logger.setLevel(logging.INFO)
+
+from routes.auth import auth_bp
+from routes.dashboard import dashboard_bp
+
+app.register_blueprint(auth_bp, url_prefix="/api/auth")
+app.register_blueprint(auth_bp, name="auth_user", url_prefix="/api/user")
+app.register_blueprint(dashboard_bp, url_prefix="/api/dashboard")
+
+try:
+    from routes.admin import admin_bp
+    app.register_blueprint(admin_bp, url_prefix="/api/admin")
+except Exception as e:
+    app.logger.warning(f"Skip blueprint: routes.admin: {e}")
+
+try:
+    from routes.transactions import transactions_bp
+    app.register_blueprint(transactions_bp, url_prefix="/api/transactions")
+except Exception as e:
+    app.logger.warning(f"Skip blueprint: routes.transactions: {e}")
+
+try:
+    from routes.members import members_bp
+    app.register_blueprint(members_bp, url_prefix='/api/members')
+except Exception as e:
+    app.logger.warning(f'Skip blueprint: routes.members: {e}')
+
+try:
+    from routes.reminders import reminders_bp
+    app.register_blueprint(reminders_bp, url_prefix="/api/reminders")
+except Exception as e:
+    app.logger.warning(f"Skip blueprint: routes.reminders: {e}")
+
+try:
+    from routes.stats import stats_bp
+    app.register_blueprint(stats_bp, url_prefix="/api/stats")
+except Exception as e:
+    app.logger.warning(f"Skip blueprint: routes.stats: {e}")
+
+try:
+    from routes.io import io_bp
+    app.register_blueprint(io_bp, url_prefix="/api/io")
+except Exception as e:
+    app.logger.warning(f"Skip blueprint: routes.io: {e}")
+
+# 每个蓝图独立注册：任一模块导入失败不再连带吞掉后面的模块
+_OPTIONAL_BLUEPRINTS = (
+    ("routes.lanniao", "lanniao_bp", "/api/lanniao"),
+    ("routes.ocr", "ocr_bp", "/api/ocr"),
+    ("routes.ai_detect", "ai_detect_bp", "/api/admin/ai-detect"),
+    ("routes.remote_access", "remote_access_bp", "/api/remote-access"),
+    ("routes.recycle_bin", "recycle_bp", "/api/admin/recycle-bin"),
+)
+for _mod, _attr, _prefix in _OPTIONAL_BLUEPRINTS:
+    try:
+        _m = __import__(_mod, fromlist=[_attr])
+        app.register_blueprint(getattr(_m, _attr), url_prefix=_prefix)
+    except Exception as e:
+        app.logger.warning(f"Skip blueprint {_mod}: {type(e).__name__}: {e}")
+
+@app.before_request
+def _before_request():
+    if request.path.startswith("/api/"):
+        ensure_db_lazy()
+
+@app.get("/api/system/health")
+def system_health():
+    try:
+        ensure_db_lazy()
+        from db import get_adapter
+        adapter = get_adapter()
+        db_ok = True
+    except Exception as e:
+        db_ok = False
+        logger.warning(f"health check: database unavailable: {type(e).__name__}: {e}")
+    return jsonify(
+        {
+            "code": 0,
+            "msg": "ok",
+            "data": {"db_ok": db_ok}
+        }
+    )
+
+@app.route("/api/version")
+def _api_version():
+    """返回当前版本时间戳，用于前端检测是否需要强制刷新。无需登录。"""
+
+===== sw.js =====
+const CACHE_NAME = 'smart-accounting-v8';
+const URLS_TO_CACHE = [
+  '/',
+  '/mobile.html',
+  '/manifest.json',
+  '/js/vendor/chart.umd.min.js',
+  '/icons/icon-192x192.png',
+  '/icons/icon-512x512.png',
+];
+
+// Install - cache core assets
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(URLS_TO_CACHE))
+  );
+  self.skipWaiting();
+});
+
+// Activate - clean old caches
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+// Fetch - network first, fallback to cache
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  // 业务接口绝不缓存：断网时返回过期的账目/公告数据会误导用户
+  const url = new URL(request.url);
+  if (url.pathname.startsWith('/api/')) return;
+
+  event.respondWith(
+    fetch(request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseClone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, responseClone));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(request))
+  );
+});
+
+// Background sync for offline transactions
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'sync-transactions') {
+    event.waitUntil(syncTransactions());
+  }
+});
+
+async function syncTransactions() {
+  const clients = await self.clients.matchAll();
+  clients.forEach((client) => {
+    client.postMessage({ type: 'SYNC_TRANSACTIONS' });
+  });
+}

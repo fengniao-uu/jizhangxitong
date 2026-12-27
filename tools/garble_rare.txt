@@ -1,0 +1,120 @@
+web\frontend\index.html:L85  快速掌握收支(rare=2)
+   ctx: <div class="tb-sub" id="topbar-sub">系统总览 · 快速掌握收支、房间与收租情况</div>
+web\frontend\css\style.css:L8028  对齐用户本次提供的全景参考图(rare=2) | 右侧玻璃卡像素级吻合(rare=2)
+   ctx: * exact-align-v1：对齐用户本次提供的全景参考图（右侧玻璃卡像素级吻合）
+web\frontend\css\style.css:L8030  图片特征(rare=2) | 左侧水晶城市(rare=3)
+   ctx: * 图片特征：左侧水晶城市+笔记本+3面板+侧边玻璃 / 右侧 660px 深蓝半透明玻璃卡 距离右 88px
+web\frontend\css\style.css:L8174  蒙版压浅(rare=2)
+   ctx: /* 蒙版压浅，保留原图金色光带通透感 */
+web\frontend\css\style.css:L8978  侧栏角标尺寸(rare=2)
+   ctx: /* 移动端：侧栏角标尺寸 */
+web\frontend\css\style.css:L9114  锛夆墹(rare=3)
+   ctx: /* ========== 2. 登录页响应式（P0-1锛夆墹768px ========== */
+web\frontend\css\style.css:L9336  无精准指针(rare=3)
+   ctx: /* 纯 touch 设备（无 hover/无精准指针）：禁用 hover 伪类导致的「第一次点 hover，第二次才 click」死区 */
+web\frontend\css\style.css:L9400  中心收租按钮激活态(rare=2)
+   ctx: /* 中心收租按钮激活态（有高亮环） */
+web\frontend\css\style.css:L9652  这里明确列出来能让手势抢占更稳(rare=2)
+   ctx: /* 关键：同时允许横+纵；外层纵向容器是 pan-y，这里明确列出来能让手势抢占更稳 */
+web\frontend\css\style.css:L9686  触控尺寸提升(rare=2)
+   ctx: /* ========== 7. 数据表格本身保留宽 + 触控尺寸提升（≤768px）========== */
+web\frontend\css\style.css:L10042  中间悬浮大收租按钮(rare=2) | 刘海安全区(rare=2)
+   ctx: /* 1. 所有模块底部统一留足 184px 空间：避开底部导航 + 中间悬浮大收租按钮 + 刘海安全区 + 留白 */
+web\frontend\css\style.css:L10068  扇形显示不全(rare=2)
+   ctx: /* 2. 统计页：2:1 网格（趋势+对比）以及 1:1 网格（收入+支出分类占比）手机端全部改单列，避免每列被压只剩一半宽导致图例/扇形显示不全 */
+web\frontend\css\style.css:L10360  嵌套吞掉(rare=2)
+   ctx: *  登录页验证码 · 桌面端 ≥769px（最后兜底重申，防止被前面 @media 嵌套吞掉）
+web\frontend\css\style.css:L10666  白色卡片在渐变背景上(rare=2)
+   ctx: /* 首页统计卡片 - 白色卡片在渐变背景上 */
+web\frontend\css\style.css:L10668  欢迎横幅渐变背景(rare=2)
+   ctx: /* 欢迎横幅渐变背景 */
+web\frontend\css\style.css:L10691  刘海屏(rare=2)
+   ctx: /* iOS 13+ 安全区域适配（刘海屏、Dynamic Island） */
+web\frontend\css\style.css:L10704  触摸反馈(rare=3)
+   ctx: /* iOS Safari 触摸反馈 */
+web\frontend\css\style.css:L10710  输入框聚焦边框(rare=2)
+   ctx: /* iOS Safari 输入框聚焦边框 */
+web\frontend\js\api.js:L744  辅助函数(rare=2)
+   ctx: // ========== 辅助函数 ==========
+web\frontend\js\dashboard.js:L70  防止数据损坏或者丢失(rare=2)
+   ctx: tips.push('<div class="glass-card" style="padding:10px 16px;background:#fef3c7;border-left:4px solid #f59e0b;margin-bottom:8px;"><strong>⚠️ 
+web\frontend\js\dashboard.js:L926  移动端侧边栏抽屉绑定(rare=3)
+   ctx: /* 移动端侧边栏抽屉绑定:DOM 就绪即执行,不依赖登录/路由切换 */
+web\frontend\js\dashboard.js:L980  移动端横滑表格手势守卫(rare=2)
+   ctx: /* 移动端横滑表格手势守卫:
+web\frontend\js\dashboard.js:L986  事件委托(rare=3)
+   ctx: * 这里用 body 事件委托(表格是动态 DOM,每次 reload 会替换),touchmove 前 2 帧里
+web\frontend\js\dashboard.js:L992  避免破坏惯性(rare=2)
+   ctx: * 不手写 scrollLeft(避免破坏惯性),只做手势抢占。 */
+web\frontend\js\router.js:L130  快速掌握收支(rare=2)
+   ctx: home: '系统总览 · 快速掌握收支、房间与收租情况',
+web\frontend\js\router.js:L219  防止首次渲染闪烁(rare=2)
+   ctx: // 立即从 localStorage 预应用角色，防止首次渲染闪烁「普通用户」
+web\frontend\js\modules\admin.js:L801  数越大越靠前(rare=2)
+   ctx: <label style="font-size:12px;color:#475569;font-weight:600;">优先级（-10~10，数越大越靠前）</label>
+web\frontend\js\modules\admin.js:L815  先存为草稿(rare=2)
+   ctx: <option value="0">否，先存为草稿</option>
+web\frontend\js\modules\bills.js:L13  租金收入租金滞纳金(rare=2) | 门禁卡押金租金滞纳金(rare=3)
+   ctx: const TX_CATEGORIES_INCOME = ["租金收入", "押金收入", "取暖费", "租金收入租金滞纳金", "门禁卡押金租金滞纳金", "管理费", "其他收入"];
+web\frontend\js\modules\bills.js:L25  水电燃气费物业费(rare=3) | 燃天然气费物业费(rare=2) | 停车费(rare=2)
+   ctx: const TX_CATEGORIES_EXPENSE = ["押金收入", "水电燃气费物业费", "燃天然气费物业费", "宽带网络费物业费", "清洁保洁费物业费", "维修费", "停车费", "其他收入"];
+web\frontend\js\modules\bills.js:L4739  或粘贴截图(rare=2)
+   ctx: <button id="ocr-capture-btn" class="btn-primary" style="width:100%;padding:12px;">拍照识票 从图片/或粘贴截图</button>
+web\frontend\js\modules\members.js:L7  兄弟姐妹(rare=4)
+   ctx: relations: ["配偶", "父母", "子女", "兄弟姐妹", "祖父母", "外祖父母", "孙子女", "外孙子女", "亲戚", "朋友", "同事", "其他"],
+web\frontend\js\modules\remote_access.js:L66  确保手机和电脑连接同一个(rare=2)
+   ctx: h += "<div style=\"font-size:13px;color:#64748b;\">确保手机和电脑连接同一个 WiFi 网络</div>";
+web\frontend\js\modules\remote_access.js:L73  操作步骤(rare=2)
+   ctx: h += "<div style=\"font-size:14px;color:#92400e;font-weight:600;margin-bottom:8px;\">操作步骤：</div>";
+web\frontend\js\modules\remote_access.js:L103  更新状态徽章(rare=2)
+   ctx: // 更新状态徽章
+web\frontend\js\modules\remote_access.js:L204  地址已复制到剪贴板(rare=2)
+   ctx: alert("地址已复制到剪贴板:\n" + self._publicUrl);
+web\frontend\js\modules\settings.js:L182  选择驱动器或文件夹(rare=2)
+   ctx: html = '<div style="padding:8px 12px;font-size:12px;color:#6b7280;margin-bottom:8px;">选择驱动器或文件夹</div>' + html;
+web\backend\config.py:L321  投资收益(rare=2)
+   ctx: 'income': ['工资收入', '奖金', '投资收益', '兼职收入', '其他收入'],
+web\backend\config.py:L576  角色名称映射(rare=2)
+   ctx: # 角色名称映射
+web\backend\generate_cert.py:L23  生成私钥(rare=2)
+   ctx: # 生成私钥
+web\backend\init_db.py:L40  拿不到允许列表而直接(rare=2)
+   ctx: # 会让新增交易时的「分类校验」拿不到允许列表而直接 400。
+web\backend\init_db.py:L124  招租推广(rare=2)
+   ctx: _push_item("支出", "招租费", exp_val * 0.4, "[Demo] 招租推广", "全部", days_offset=18)
+web\backend\init_db.py:L142  加几条提醒示例(rare=2)
+   ctx: # 加几条提醒示例
+web\backend\data\mock_data.py:L58  餐饮美食(rare=2)
+   ctx: 'category': '餐饮美食',
+web\backend\data\mock_data.py:L82  休闲娱乐(rare=4)
+   ctx: 'category': '休闲娱乐',
+web\backend\data\mock_data.py:L100  餐饮美食(rare=2)
+   ctx: 'category': '餐饮美食',
+web\backend\data\mock_data.py:L109  工资薪酬(rare=2)
+   ctx: 'category': '工资薪酬',
+web\backend\data\mock_data.py:L120  地铁通勤(rare=2)
+   ctx: 'description': '地铁通勤',
+web\backend\db\sqlite_adapter.py:L489  防止他拿着老(rare=2)
+   ctx: # 禁用的同时:清登录态(把该用户现有未失效的jti标记为revoked),防止他拿着老token继续访问
+web\backend\db\__init__.py:L143  直接崩溃(rare=2)
+   ctx: # （避免误设 DB_ADAPTER=supabase 时因缺 supabase_adapter.py 直接崩溃）
+web\backend\db\__init__.py:L147  推荐将(rare=2)
+   ctx: "推荐将 DB_ADAPTER 改为 'postgres' 以避免此告警。",
+web\backend\routes\admin.py:L7  所有返回数据不会泄漏(rare=2)
+   ctx: 3. 所有返回数据不会泄漏 password_hash
+web\backend\routes\admin.py:L24  辅助函数(rare=2)
+   ctx: # ============== 辅助函数 ==============
+web\backend\routes\ai_detect.py:L35  个标准差(rare=2)
+   ctx: 'desc': f'交易金额 {amt} 元偏离均值 {mean_amt:.2f} 元超过3个标准差',
+web\backend\routes\auth.py:L73  防止目录遍历(rare=2)
+   ctx: """校验 path 是否位于 root 之内（防止目录遍历）"""
+web\backend\routes\auth.py:L217  避免全盘枚举(rare=3)
+   ctx: """浏览可选存储目录。限制在用户主目录与应用数据目录内，避免全盘枚举。"""
+web\backend\services\auth_service.py:L74  导致任何匿名访客可自助获得管理后台全部权限(rare=2)
+   ctx: # 原实现写死 ROLE_ADMIN，导致任何匿名访客可自助获得管理后台全部权限。
+web\backend\services\auth_service.py:L77  捕获唯一约束冲突(rare=2)
+   ctx: # 捕获唯一约束冲突（并发/竞态/fallback 重复请求），不再抛 500，返回友好 409
+web\backend\services\auth_service.py:L188  避免账号枚举(rare=2)
+   ctx: return AuthService._fail("账号或密码错误", 401, {"hint": "统一返回，避免账号枚举"})
+web\backend\services\category_mapping.py:L1  分类映射(rare=2)
+   ctx: """占位模块：分类映射。

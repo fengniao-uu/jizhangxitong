@@ -1,0 +1,40 @@
+=== web\frontend\js\dashboard.js  (0 suspicious lines)
+
+=== web\frontend\js\router.js  (0 suspicious lines)
+
+=== web\frontend\js\api.js  (0 suspicious lines)
+
+=== web\frontend\js\login.js  (0 suspicious lines)
+
+=== web\frontend\index.html  (0 suspicious lines)
+
+=== web\frontend\css\style.css  (0 suspicious lines)
+
+=== web\frontend\css\tailwind-utilities.css  (0 suspicious lines)
+
+=== web\frontend\mobile.html  (0 suspicious lines)
+
+=== web\frontend\sw.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\admin.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\bills.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\lan.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\members.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\recycle_bin.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\reminders.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\remote_access.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\reports.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\settings.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\stats.js  (0 suspicious lines)
+
+=== web\frontend\js\modules\ai_detect.js  (0 suspicious lines)
+

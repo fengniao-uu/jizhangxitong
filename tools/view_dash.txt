@@ -1,0 +1,132 @@
+===== dashboard.js =====
+  50| 
+  51|   }
+  52| 
+  53|   const userNav = document.querySelector("#sidebar .sb-user-card .truncate");
+  54| 
+  55|   const userRole = document.querySelector("#sidebar .sb-user-card .text-xs");
+  56| 
+  57|   if (userNav) userNav.textContent = u.nickname || u.account_no || "鐢ㄦ埛鏄电О";
+  58| 
+  59|   if (userRole) userRole.textContent = role >= 2 ? "瓒呯骇VIP管理员" : (role >= 1 ? "管理员" : "普通用户");
+  60| 
+  61|   const avatarEl = document.querySelector("#sidebar .sb-user-card .w-10.h-10.rounded-full");
+  62| 
+  63|   if (avatarEl) avatarEl.textContent = (u.nickname || u.account_no || "用").charAt(0);
+  64| 
+  65|   const tipsC = document.getElementById("home-tips-container");
+
+ 355|     }).join("");
+ 356|   },
+ 357| 
+ 358|   renderQuick() {
+ 359|     const grid = document.getElementById("home-quick-grid");
+ 360|     if (!grid) return;
+ 361|     const role = (window.API && API.currentRole) ? API.currentRole() : 0;
+ 362|     const actions = [
+ 363|       { label:"新增交易", cls:"qb-blue", route:"#/dashboard/bills", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>' },
+ 364|       { label:"创建收租提醒", cls:"qb-amber", route:"#/dashboard/reminders", icon:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>' },
+ 365|       { label:"添加用户", cls:"qb-green", route:"#/dashboard/members", admin:true, icon:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/>' },
+ 366|       { label:"批量导入", cls:"qb-purple", route:"#/dashboard/reports", icon:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/>' },
+ 367|       { label:"报表导出", cls:"qb-indigo", route:"#/dashboard/reports", icon:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>' },
+ 368|       { label:"OCR 识票", cls:"qb-cyan", route:"#/dashboard/bills", icon:'<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>' },
+ 369|     ];
+ 370|     const shown = actions.filter((a) => !a.admin || role >= 1);
+ 371|     grid.innerHTML = shown.map((a) => `
+ 372|       <button class="quick-btn ${a.cls}" type="button" data-route="${a.route}">
+ 373|         <span class="qb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${a.icon}</svg></span>
+ 374|         <span class="qb-label">${a.label}</span>
+ 375|       </button>`).join("");
+
+ 790| 
+ 791| 
+ 792|         if (sbNickEl) sbNickEl.textContent = nickText;
+ 793| 
+ 794| 
+ 795|         if (sbRoleEl) {
+ 796| 
+ 797| 
+ 798|           sbRoleEl.textContent = role >= 2 ? "瓒呯骇VIP管理员" : (role === 1 ? "管理员" : "普通用户");
+ 799| 
+ 800| 
+ 801|           sbRoleEl.style.color = role >= 2 ? "#fbbf24" : "";
+ 802| 
+ 803| 
+ 804|         }
+ 805| 
+ 806| 
+ 807|         if (sbAvatarEl) {
+ 808| 
+ 809| 
+ 810|           const firstChar = (u && u.nickname) ? u.nickname.charAt(0) : ((u && u.account_no) ? u.account_no.charAt(0) : "用");
+ 811| 
+ 812| 
+ 813|           sbAvatarEl.textContent = firstChar;
+ 814| 
+ 815| 
+
+ 975| 
+ 976| 
+ 977| 
+ 978| 
+ 979| 
+ 980| /* 移动端横滑表格手势守卫:
+ 981| 
+ 982| 
+ 983|  * 外层纵向容器是 touch-action: pan-y,用户在表格上手指斜滑时 90% 会被外层抢走纵向滚动；
+ 984| 
+ 985| 
+ 986|  * 这里用 body 浜嬩欢濮旀墭(表格是动态 DOM,每次 reload 会替换),touchmove 前 2 甯ч噷
+ 987| 
+ 988| 
+ 989|  * 一旦判定 |dx| > |dy| * 1.3 就 preventDefault 鎶㈠崰,让 Chromium 判给横滑容器的原生滚动,
+ 990| 
+ 991| 
+ 992|  * 不手写 scrollLeft(避免破坏惯性),只做手势抢占。 */
+ 993| 
+ 994| 
+ 995| (function _bindHScrollGuard() {
+ 996| 
+ 997| 
+ 998|   const run = () => {
+ 999| 
+1000| 
+
+===== style.css =====
+8210|   font-size: 16px; line-height: 18px; text-align: center;
+8211| 
+8212|   pointer-events: none; user-select: none;
+8213| 
+8214|   color: #94a3b8;
+8215| 
+8216| }
+8217| 
+8218| .rent-input-icon-room::before  { content: "棣冨綌"; }
+8219| 
+8220| .rent-input-icon-money::before { content: "楼"; font-weight: 700; color: #16a34a; font-size: 16px; }
+8221| 
+8222| .rent-input-icon-date::before  { content: "棣冩惍"; }
+8223| 
+8224| 
+8225| 
+8226| .rent-hint {
+8227| 
+8228|   margin-top: 6px;
+8229| 
+8230|   font-size: 12px;
+
+8278|   display: flex; align-items: center; gap: 8px;
+8279| 
+8280| }
+8281| 
+8282| .rem-import-title::before {
+8283| 
+8284|   content: "棣冩憸"; font-size: 18px;
+8285| 
+8286| }
+8287| 
+8288| 
+8289| 
+8290| .btn-import-analyze {
+8291| 
+8292|   display: inline-flex; align-items: center; justify-content: center;

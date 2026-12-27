@@ -1,0 +1,107 @@
+ai_detect.js: 106 lines
+   1| window.ModAIDetect = {
+   2|   report: null,
+   3|   async init() {
+   4|     const c = document.getElementById("mod-ai_detect-content");
+   5|     if (!c) return;
+   6|     c.innerHTML = `
+   7|     <div class="mcb-shell">
+   8|       <div class="glass-card" style="padding:20px;margin-bottom:16px;">
+   9|         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+  10|           <div>
+  11|             <h2 style="margin:0;font-size:20px;color:#1e293b;">AI 功能检测</h2>
+  12|             <p style="margin:8px 0 0;color:#64748b;font-size:13px;">检测 OCR 识别、数据库、依赖包等 AI 功能是否正常</p>
+  13|           </div>
+  14|           <button id="ai-btn-scan" class="btn-primary" onclick="window.ModAIDetect.runCheck()">棣冩敵 开始检测</button>
+  15|         </div>
+  16|       </div>
+  17|       <div id="ai-status-wrap" style="margin-bottom:16px;"></div>
+  18|       <div id="ai-report-wrap"></div>
+  19|     </div>`;
+  20|     this.runCheck();
+  21|   },
+  22|   async runCheck() {
+  23|     const statusWrap = document.getElementById('ai-status-wrap');
+  24|     const reportWrap = document.getElementById('ai-report-wrap');
+  25|     if (statusWrap) statusWrap.innerHTML = '<div class="glass-card" style="padding:16px;text-align:center;color:#64748b;">棣冩敡 正在检测中，请稍候...</div>';
+  26|     if (reportWrap) reportWrap.innerHTML = '';
+  27|     try {
+  28|       const r = await API.aiDetectHealth();
+  29|       if (r && r.code === 0 && r.data) {
+  30|         this.renderReport(r.data, statusWrap, reportWrap);
+  31|       } else {
+  32|         const msg = (r && r.msg) || '未知错误';
+  33|         if (statusWrap) statusWrap.innerHTML = '<div class="glass-card" style="padding:16px;color:#dc2626;">❌ 检测失败: ' + msg + '</div>';
+  34|         if (reportWrap) reportWrap.innerHTML = '';
+  35|       }
+  36|     } catch(e) {
+  37|       const msg = (e && e.message) || '网络连接失败';
+  38|       if (statusWrap) statusWrap.innerHTML = '<div class="glass-card" style="padding:16px;color:#dc2626;">❌ 网络错误: ' + msg + '</div>';
+  39|       if (reportWrap) reportWrap.innerHTML = '';
+  40|     }
+  41|   },
+  42|   renderReport(data, statusWrap, reportWrap) {
+  43|     if (!reportWrap) return;
+  44|     const checks = data.checks || {};
+  45|     const overall = data.overall || 'normal';
+  46|     const statusColors = { normal: '#16a34a', warning: '#d97706', error: '#dc2626' };
+  47|     const statusLabels = { normal: '全部正常', warning: '存在警告', error: '存在错误' };
+  48|     const color = statusColors[overall] || '#6b7280';
+  49|     const label = statusLabels[overall] || '未知';
+  50|     let html = '';
+  51|     html += '<div class="glass-card" style="padding:16px;margin-bottom:16px;border-left:4px solid ' + color + ';">';
+  52|     html += '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">';
+  53|     html += '<span style="font-size:16px;font-weight:600;color:#1e293b;">检测结果: <span style="color:' + color + ';">' + label + '</span></span>';
+  54|     html += '<span style="font-size:12px;color:#94a3b8;">检测时间: ' + (data.timestamp || '-') + '</span>';
+  55|     html += '</div>';
+  56|     html += '<div style="margin-top:8px;font-size:14px;color:#475569;">' + (data.summary || '') + '</div>';
+  57|     html += '</div>';
+  58|     const ocr = checks.ocr || {};
+  59|     const ocrColor = ocr.status === 'ok' ? '#16a34a' : (ocr.status === 'warning' ? '#d97706' : '#dc2626');
+  60|     const ocrIcon = ocr.status === 'ok' ? '✅' : (ocr.status === 'warning' ? '⚠️' : '❌');
+  61|     html += '<div class="glass-card" style="padding:16px;margin-bottom:12px;">';
+  62|     html += '<div style="display:flex;align-items:center;gap:12px;">';
+  63|     html += '<div style="font-size:28px;">' + ocrIcon + '</div>';
+  64|     html += '<div style="flex:1;">';
+  65|     html += '<div style="font-size:15px;font-weight:600;color:#1e293b;">OCR 文字识别引擎</div>';
+  66|     html += '<div style="font-size:13px;color:' + ocrColor + ';margin-top:2px;">' + (ocr.msg || '-') + '</div>';
+  67|     if (ocr.elapsed_ms) html += '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">响应耗时: ' + ocr.elapsed_ms + 'ms</div>';
+  68|     html += '</div></div></div>';
+  69|     const pkgs = checks.packages || {};
+  70|     html += '<div class="glass-card" style="padding:16px;margin-bottom:12px;">';
+  71|     html += '<div style="font-size:15px;font-weight:600;color:#1e293b;margin-bottom:10px;">依赖包状态</div>';
+  72|     html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;">';
+  73|     for (const [pkg, status] of Object.entries(pkgs)) {
+  74|       const sc = status === 'installed' ? '#16a34a' : '#dc2626';
+  75|       const si = status === 'installed' ? '✅' : '❌';
+  76|       html += '<div style="padding:8px 12px;background:#f8fafc;border-radius:8px;border-left:3px solid ' + sc + ';">';
+  77|       html += '<div style="font-size:13px;font-weight:500;color:#1e293b;">' + pkg + '</div>';
+  78|       html += '<div style="font-size:12px;color:' + sc + ';margin-top:2px;">' + si + ' ' + status + '</div>';
+  79|       html += '</div>';
+  80|     }
+  81|     html += '</div></div>';
+  82|     const db = checks.database || {};
+  83|     const dbColor = db.status === 'ok' ? '#16a34a' : '#dc2626';
+  84|     const dbIcon = db.status === 'ok' ? '✅' : '❌';
+  85|     html += '<div class="glass-card" style="padding:16px;margin-bottom:12px;">';
+  86|     html += '<div style="display:flex;align-items:center;gap:12px;">';
+  87|     html += '<div style="font-size:28px;">' + dbIcon + '</div>';
+  88|     html += '<div style="flex:1;">';
+  89|     html += '<div style="font-size:15px;font-weight:600;color:#1e293b;">数据库连接</div>';
+  90|     html += '<div style="font-size:13px;color:' + dbColor + ';margin-top:2px;">' + (db.msg || '-') + '</div>';
+  91|     if (db.user_count !== undefined) html += '<div style="font-size:12px;color:#94a3b8;margin-top:2px;">用户数: ' + db.user_count + '</div>';
+  92|     html += '</div></div></div>';
+  93|     const api = checks.api || {};
+  94|     const apiColor = api.status === 'ok' ? '#16a34a' : '#dc2626';
+  95|     const apiIcon = api.status === 'ok' ? '✅' : '❌';
+  96|     html += '<div class="glass-card" style="padding:16px;margin-bottom:12px;">';
+  97|     html += '<div style="display:flex;align-items:center;gap:12px;">';
+  98|     html += '<div style="font-size:28px;">' + apiIcon + '</div>';
+  99|     html += '<div style="flex:1;">';
+ 100|     html += '<div style="font-size:15px;font-weight:600;color:#1e293b;">API 接口</div>';
+ 101|     html += '<div style="font-size:13px;color:' + apiColor + ';margin-top:2px;">' + (api.msg || '-') + '</div>';
+ 102|     html += '</div></div></div>';
+ 103|     reportWrap.innerHTML = html;
+ 104|     if (statusWrap) statusWrap.innerHTML = '<div class="glass-card" style="padding:12px 16px;background:#f0fdf4;border-left:4px solid #22c55e;">✅ 检测完成！所有项目已检查完毕。</div>';
+ 105|   }
+ 106| };
